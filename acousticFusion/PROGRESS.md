@@ -27,3 +27,9 @@
 * Among 733 eligible wrong-time matches, 676 replace the target row with a different vessel count or class vector. In 722 matched five-row panels, at least one row changes by those criteria. Only 11 panels retain all five count/class vectors, and those can still differ in reported ranges. This is an audit of the released annotations before waveform QC.
 * Saved the six-page paper containing those counts, its figure sources and reproducibility hashes. Repeated the clean typesetting and figure builds after the final change. No acoustic outcome is available.
 * Added a single workstation command which fast-forwards the original main checkout, preserves identical or unrelated existing files, performs the GPU-only study and attempts main-only pushes at acquisition, freeze, fit, prediction and final paper checkpoints. Verified the commit and push behavior against a disposable local Git remote, including preservation of unrelated staged changes.
+
+## 2026-12-10 | Physical workstation verification
+
+Imported the earlier main-only checkpoint after verifying that the incoming files matched all existing paths. The Thunderbolt RTX 5000 Ada passed the launcher's FFT and gradient checks at PCI 00000000:2F:00.0. The CUDA tests returned −23.0103 dB for each in-band 0.1-peak tone and −120 dB for silence. The flow inverse, Jacobian, gradients and WIS checks passed. The full numerical check took 0.53 s with 76,423,168 bytes of peak allocated VRAM. Receipts and the package versions are in results/preflight.
+
+The three manifest archives were in acousticFusion/data. The fresh audit matched the original JSON and block list byte for byte. The official LaTeX ZIP and PDF sample matched the stored copies. A fresh build of the original example produced six US Letter pages; the paper uses the class's documented A4 option. The public PORTIA server accepted a byte-range request for the audio.
