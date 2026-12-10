@@ -6,19 +6,20 @@
     "manuscript/figures/example-after-qc.pdf": "428d61472634567c21be1ff837e1bdd97f1c25339e4c41981e486b093eedeb4f",
     "manuscript/figures/example-after-qc.png": "70708f8ac55e4a247a1106668e4fe97a9c2316450a9004d2a474dc3162c7aab0",
     "manuscript/figures/example-after-qc.svg": "dcbacd5b414c44be09c48b90b581b2b9a0a458d7b60e3616493408d0bfdace82",
-    "manuscript/figures/main-result.pdf": "b31e5b23bf0ebc703cf7d153b6361c78b802cb9b65d435d30d5b9eaae9b0a69f",
-    "manuscript/figures/main-result.png": "83c833b72e6ccfd691374e2e74f5a3ee189586074b1d1ac44b4e88b2e4fbf3af",
-    "manuscript/figures/main-result.svg": "85c8095ba26c046ef7d912f07cfe9312e462b38131a94921c7c2db2ad94bfafa",
+    "manuscript/figures/main-result.pdf": "000982e67c16c824e31829469f0d818fdc18085e2283364383f3266abe266afc",
+    "manuscript/figures/main-result.png": "1449c78611cda917ba29d0e4659731bbc3daf4f942d0b798e4854d4b54d063f1",
+    "manuscript/figures/main-result.svg": "732c3e1d7e2db375a3a9b7e12f0465c7d0c0f06a5ab894adb23efd1e1f742a45",
     "manuscript/figures/support-after-qc.pdf": "3fb452a322c49ff783d82b2405e8a7d5d23ad081b54d5f882528a17a26aa097d",
     "manuscript/figures/support-after-qc.png": "96dcff9b45091964dc3df01a3e66b0298be36112c5549a16d56df011dc5d992c",
     "manuscript/figures/support-after-qc.svg": "ea3662de5a8c898cadb552ed6746e20714454d580687fcc8014b9f8985caee75",
-    "manuscript/generated/results-table.tex": "70cf9c9bdaffa5c7143b9fc484e61ea400283c8f4122fc10cc1c1b4ce62bbc43",
-    "manuscript/main.pdf": "656fb752fac1b17c0e00faec8f0002185543360f7067525bb2d051025f2e3d2d"
+    "manuscript/generated/gain-comparisons.tex": "4d5871d3d1a819bf2d8415a529dbb67556493c99ad81c3184582e084ec4b6cb3",
+    "manuscript/generated/results-table.tex": "4a3fe2c3fc70efecfb41c4f97303d48a8f03d7c1b71feb2c02c8fcc833a677a9",
+    "manuscript/main.pdf": "dacde6d3e3df5801f9110dd42b47fe584df8ac06aa65d6960315a9c3cc90e021"
   },
   "local_training_checkpoints_present": false,
   "raw_wav_cache_present": false,
   "source": "git archive of main, excluding paper PDF, figure and generated directories",
-  "source_commit": "92b1bffd5e9d113d92990daa4cf8f9e6cbd634a2",
+  "source_commit": "fe92ac33fa39d2fbe397669ac74216440b1e7f32",
   "table_from_per_target_forecasts": {
     "exported_forecast_rows_by_arm": {
       "ais_flow": 39942,
