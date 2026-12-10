@@ -47,7 +47,7 @@ def support(rows,cleaned=None):
     fig,(a,b)=plt.subplots(2,1,figsize=(6.3,2.7),sharex=True,layout="constrained",height_ratios=[2.3,1])
     for row in rows:
         d=date.fromisoformat(row["day"]); part=row["partition"]; color=COLORS[part]
-        a.bar(d,int(row["targets"]),width=.78,color=color,alpha=.85)
+        a.bar(d,int(row["targets"]),width=.78,color=color)
         b.scatter(d,int(row["blocks"]),s=16,c=color,marker={"train":"o","validation":"s","test":"D","outside":"x"}[part])
         if cleaned is not None:
             n=cleaned.get(row["day"],{})
@@ -227,7 +227,11 @@ def render_results():
         if stats:
             text.append(f'{label} changed the one-clip WIS by {stats["wis_change"]:+.3f} dB on {stats["targets"]} matched targets.')
     (gen/"finding-text.tex").write_text(" ".join(text)+"\n")
+    from .paper_text import paper_text
+    paper_text(gen, out, cohort, gains, result, table, NAMES)
     tracked = [gen/name for name in ("results-table.tex","measured.tex","finding-text.tex")]
-    tracked += [FIG/"main-result.pdf"]
+    tracked += [gen/(name+".tex") for name in ("cohort-table","qc-text","abstract-result","primary-results",
+               "control-results","calibration-results","discussion-result","computation-results")]
+    tracked += [FIG/(name+".pdf") for name in ("main-result","support-after-qc","example-after-qc","calibration")]
     save(gen/"receipt.json",{"study":out.name,"cohort_sha256":file_hash(RESULTS/"cohort/frozen.json"),
          "table_sha256":file_hash(out/"table.csv"),"files":{str(p.relative_to(ROOT)):file_hash(p) for p in tracked}})

@@ -45,3 +45,7 @@ Before fitting, the physical Ada passed tests of weighted training quantiles, th
 Interrupted an artificial diffusion fit after epoch three and resumed from disk on the Ada. The final eight model-state tensors and validation WIS at all three budgets matched the uninterrupted fit bit for bit. The public receipt is in results/preflight/checkpoint-replay.json. CUDA profiling also captured real device kernels. The study now preserves completed stage measurements on resume and publishes a small kernel summary while keeping profiler traces local.
 
 Fetched the conference template and sample again, checked them against the archived originals, compiled the untouched example and reviewed all six example pages. The independently supplied PDF sample has five US Letter pages. The example uses US Letter by default and the class supplies an A4 option. The paper uses A4.
+
+## 2026-12-10 | Pre-fit reporting specification
+
+The paper generator now takes its cohort table, date- and run-omission ranges, alternate acoustic masks, traffic-outage and wrong-time differences, per-band coverage, and timing from saved results. The outcome store is separate from the prediction exports. The empirical text and plots require completed predictions. More than half of the public WAVs have already passed their individual archive checks.

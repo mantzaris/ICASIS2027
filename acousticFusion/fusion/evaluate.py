@@ -233,7 +233,12 @@ def score():
             leave_run={str(r):vec[torch.tensor([run_id[d]!=r for d in dates],device=device)].mean().item()
                        for r in set(run_id.values()) if len(set(run_id.values()))>1}
             summary_gain[label]={"mean":vec.mean().item(),"range":[vec.min().item(),vec.max().item()],
-                                 "daily":dict(zip(dates,vec.tolist())),"leave_day_out":leave_day,"leave_run_out":leave_run}
+                                 "daily":dict(zip(dates,vec.tolist())),"leave_day_out":leave_day,"leave_run_out":leave_run,
+                                 "positive_dates":int((vec>0).sum().item()),
+                                 "leave_day_range": [float(torch.tensor(list(leave_day.values()),device=device,dtype=torch.float64).amin().item()),
+                                                     float(torch.tensor(list(leave_day.values()),device=device,dtype=torch.float64).amax().item())] if leave_day else [],
+                                 "leave_run_range": [float(torch.tensor(list(leave_run.values()),device=device,dtype=torch.float64).amin().item()),
+                                                     float(torch.tensor(list(leave_run.values()),device=device,dtype=torch.float64).amax().item())] if leave_run else []}
         for comparator in ("audio_flow","ais_flow","unadjusted_flow","direct","student","diffusion"):
             d0=aligned[comparator,1,17][2]; d1=aligned["fused_flow",1,17][2]
             for d in dates:
@@ -257,6 +262,32 @@ def score():
                         and conventional[-1]>flow[-1] and (cov_change<=.05).all()),
                   "unadjusted_minus_adjusted_wis":(means("unadjusted_flow",1)[0]-flow[0]).item(),
                   "best_observed_one_clip_arm":min(ARMS,key=lambda a:means(a,1)[0].item()),"paired_controls":controls}
+        target_weights = grouped_weights(data["days"], data["blocks"])
+        ages = (data["times"][:, -1:] - data["times"][:, :4]).double()/1e9
+        rank = data["orders"][:, 0].argsort(-1)
+        decision["median_latest_audio_age_seconds"] = {
+            str(k): weight_quantiles(ages.masked_fill(rank>=k, torch.inf).amin(1),target_weights,(.5,)).item()
+            for k in BUDGETS}
+        mask_gain = torch.stack([
+            torch.stack([aligned["audio_flow", 1, mask][2][d][0] - aligned["fused_flow", 1, mask][2][d][0]
+                         for d in dates]).mean() for mask in MASKS])
+        decision["one_clip_gain_by_mask"] = dict(zip(map(str,MASKS),mask_gain.tolist()))
+        decision["one_clip_gain_mask_range"] = [mask_gain.min().item(), mask_gain.max().item()]
+        decision["percentage_wis_gain_at_one"] = (100*gains[1].mean()/means("audio_flow",1)[0]).item()
+        decision["validation_max_absolute_mc_wis_difference"] = torch.stack([
+            (torch.tensor(v["wis_8192"],device=device,dtype=torch.float64) -
+             torch.tensor(v["wis_4096"],device=device,dtype=torch.float64)).abs().amax()
+            for v in lock["validation_mc"].values()]).amax().item()
+        decision["joint_test_event_count"] = int((y>thresholds).all(-1).sum().item())
+        by_partition = []
+        for partition in ("train", "validation", "test"):
+            dpart, ypart = inputs(work,partition,True)
+            weights = grouped_weights(dpart["days"],dpart["blocks"])
+            for j, band in enumerate((63,125)):
+                q = weight_quantiles(ypart[:,j],weights,(.10,.50,.90))
+                by_partition.append({"partition":partition,"targets":len(ypart),"band_hz":band,
+                                     "p10_dbfs":q[0].item(),"median_dbfs":q[1].item(),"p90_dbfs":q[2].item()})
+        write_rows(out/"outcome-levels.csv",by_partition)
         save(out/"decision.json",decision)
         # Deliberately attach two different label maps to an otherwise identical test input view.
         # The model API accepts only whitelisted predictors; verify the actual forecast as well.

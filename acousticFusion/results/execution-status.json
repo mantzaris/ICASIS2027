@@ -1,9 +1,9 @@
 {
   "manifest_candidates": 6568,
-  "verified_wav_files": 1525,
+  "verified_wav_files": 4004,
   "closed_inventory": false,
   "frozen_cohort": false,
-  "source_hash": "67861ddc98e666b8ffc70c8a54ad2360495b6c30fa95b72d03bfc649664274a3",
+  "source_hash": "75eb676292c3012b7b407c1b3b3fe4d32a2eb6f9ebd93d8c0278df9978952e4a",
   "expected_prediction_shards": 396,
   "completed_prediction_shards": 0,
   "results_available": false
