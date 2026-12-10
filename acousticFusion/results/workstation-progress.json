@@ -1,4 +1,10 @@
 {
+  "acquire": {
+    "note": null,
+    "retained_large_files": {},
+    "small_artifacts": 1,
+    "utc": "2026-12-10T19:48:41.349472+00:00"
+  },
   "audit": {
     "note": null,
     "retained_large_files": {},
