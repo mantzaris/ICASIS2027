@@ -73,3 +73,7 @@ The lossless exports contain 292,908 target-condition-seed forecasts. Reconcilia
 ## 2026-12-10 | Repeat aggregation and print review
 
 Repeated the CUDA score, forecast reconciliation, figure rendering and LaTeX build after final typesetting. The results table and six-page A4 PDF matched the first final build byte for byte. Reviewed all six pages and the main figure in grayscale. The paper contains nine references, a 158-word abstract and 20 embedded fonts. The public execution record covers the actual GPU stages, 32 CUDA traces and 28 training histories. The native WAVs, raw model checkpoints, prediction tensors and full traces stay in the local cache.
+
+## 2026-12-10 | Reproduction from the published files
+
+The clean Git archive of empirical main commit 92b1bffd5e9d113d92990daa4cf8f9e6cbd634a2 contained the forecasts and separate outcomes. It reproduced all eight table rows on the Thunderbolt Ada with maximum absolute discrepancy 4.55e−13. The six-page PDF, TeX results table and twelve vector/raster figure files matched their published hashes byte for byte. The check ran without local WAVs or model checkpoints. Its receipt is portable-rebuild.json in the study results. All scientific and manuscript deliverables are complete.

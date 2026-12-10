@@ -1,0 +1,38 @@
+{
+  "identical_rebuilt_artifacts": {
+    "manuscript/figures/calibration.pdf": "3f4e6ab73684809e58f3c34d73c73c37e76736a3766ff2368655fe2a337cc88e",
+    "manuscript/figures/calibration.png": "652331cad5e7888210d054c4abe23682bd9147d0b7c659ab240399b4f8a51d69",
+    "manuscript/figures/calibration.svg": "253ef87263a7501bfcee1c7982616af2856b3572af79f754ffa61af01b60eb13",
+    "manuscript/figures/example-after-qc.pdf": "428d61472634567c21be1ff837e1bdd97f1c25339e4c41981e486b093eedeb4f",
+    "manuscript/figures/example-after-qc.png": "70708f8ac55e4a247a1106668e4fe97a9c2316450a9004d2a474dc3162c7aab0",
+    "manuscript/figures/example-after-qc.svg": "dcbacd5b414c44be09c48b90b581b2b9a0a458d7b60e3616493408d0bfdace82",
+    "manuscript/figures/main-result.pdf": "b31e5b23bf0ebc703cf7d153b6361c78b802cb9b65d435d30d5b9eaae9b0a69f",
+    "manuscript/figures/main-result.png": "83c833b72e6ccfd691374e2e74f5a3ee189586074b1d1ac44b4e88b2e4fbf3af",
+    "manuscript/figures/main-result.svg": "85c8095ba26c046ef7d912f07cfe9312e462b38131a94921c7c2db2ad94bfafa",
+    "manuscript/figures/support-after-qc.pdf": "3fb452a322c49ff783d82b2405e8a7d5d23ad081b54d5f882528a17a26aa097d",
+    "manuscript/figures/support-after-qc.png": "96dcff9b45091964dc3df01a3e66b0298be36112c5549a16d56df011dc5d992c",
+    "manuscript/figures/support-after-qc.svg": "ea3662de5a8c898cadb552ed6746e20714454d580687fcc8014b9f8985caee75",
+    "manuscript/generated/results-table.tex": "70cf9c9bdaffa5c7143b9fc484e61ea400283c8f4122fc10cc1c1b4ce62bbc43",
+    "manuscript/main.pdf": "656fb752fac1b17c0e00faec8f0002185543360f7067525bb2d051025f2e3d2d"
+  },
+  "local_training_checkpoints_present": false,
+  "raw_wav_cache_present": false,
+  "source": "git archive of main, excluding paper PDF, figure and generated directories",
+  "source_commit": "92b1bffd5e9d113d92990daa4cf8f9e6cbd634a2",
+  "table_from_per_target_forecasts": {
+    "exported_forecast_rows_by_arm": {
+      "ais_flow": 39942,
+      "audio_flow": 39942,
+      "diffusion": 39942,
+      "direct": 39942,
+      "fused_flow": 39942,
+      "persistence": 13314,
+      "student": 39942,
+      "unadjusted_flow": 39942
+    },
+    "max_absolute_difference": 4.547473508864641e-13,
+    "source": "Public lossless per-target forecasts joined to the separate observation CSV",
+    "table_sha256": "0eba5a603b1ff4cb657b307f06b684254476d5b0ac8bf65670ae3c3e858bb92e",
+    "targets": 741
+  }
+}

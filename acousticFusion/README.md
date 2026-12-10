@@ -10,6 +10,8 @@ At one clip, the fused model's nominal 80% intervals covered 59.5% of 63 Hz outc
 
 Replacing the real traffic panel with a mistimed panel increased the fused model's WIS by 0.260 dB on 733 matched targets. Withholding AIS reduced it by 0.152 dB on 361 outage targets. Among the 213 targets whose selected earlier and later recordings both avoided the digital endpoints, the audio-only minus fused difference was +0.015 dB. This subset analysis was specified after waveform QC and before test scoring. [Paired controls](results/studies/865a9d51bcc0a7ad0f33/paired-controls.csv) · [Waveform sensitivity](results/studies/865a9d51bcc0a7ad0f33/quality-sensitivity.csv)
 
+The final score, table and manuscript were regenerated. An isolated main archive reproduced the paper, its LaTeX table and all four figures in PDF, SVG and PNG. [Clean rebuild](results/studies/865a9d51bcc0a7ad0f33/portable-rebuild.json) · [GPU timing and peak memory](results/studies/865a9d51bcc0a7ad0f33/execution.json) · [Progress notes](PROGRESS.md)
+
 ## Workstation run
 
 Use the original project directory and the Thunderbolt-connected NVIDIA RTX 5000 Ada Generation. The CUDA launcher selects the physical GPU by UUID, even when the laptop GPU has the first visible device ordinal. The workstation has a Python environment with PyTorch 2.10.0+cu128, NumPy and Matplotlib at the path below. The paper uses latexmk, BibTeX, Poppler and the included official SPIE class. The source is confined to acousticFusion on main.
