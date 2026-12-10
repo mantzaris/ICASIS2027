@@ -1,0 +1,49 @@
+{
+  "best_observed_one_clip_arm": "audio_flow",
+  "comparator_minus_flow_brier": 0.003932721569458918,
+  "comparator_minus_flow_wis": -0.0621103797258221,
+  "consistent_flow_advantage": false,
+  "coverage_error_change": [
+    0.10054834608587149,
+    0.04372853674215593
+  ],
+  "joint_test_event_count": 52,
+  "median_latest_audio_age_seconds": {
+    "1": 339.98916543900003,
+    "2": 287.138873756,
+    "4": 240.905042403
+  },
+  "omission_gains": [
+    -0.08728645674903712,
+    -0.07665384137166331,
+    -0.010546401411955508,
+    -0.11860840544080553,
+    -0.017456793655649006
+  ],
+  "one_clip_gain_by_mask": {
+    "17": -0.3947833610026466,
+    "29": -0.30548404113995176,
+    "43": -0.3724227882863991,
+    "71": -0.36349289147071717
+  },
+  "one_clip_gain_mask_range": [
+    -0.3947833610026466,
+    -0.30548404113995176
+  ],
+  "paired_controls": {
+    "outage": {
+      "days": 5,
+      "targets": 361,
+      "wis_change": -0.15162036474856092
+    },
+    "wrong_time": {
+      "days": 5,
+      "targets": 733,
+      "wis_change": 0.2595194126195004
+    }
+  },
+  "percentage_wis_gain_at_one": -10.21245687552467,
+  "unadjusted_minus_adjusted_wis": -0.05730628583487185,
+  "validation_comparator": "direct",
+  "validation_max_absolute_mc_wis_difference": 0.2063768062434974
+}

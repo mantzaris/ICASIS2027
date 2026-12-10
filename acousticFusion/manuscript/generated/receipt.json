@@ -1,0 +1,22 @@
+{
+  "cohort_sha256": "fff5b1d2ccd1065a92f0fca14b3f3273ae75546ad9b030e8a0e37b6fc41e53cc",
+  "files": {
+    "manuscript/figures/calibration.pdf": "3f4e6ab73684809e58f3c34d73c73c37e76736a3766ff2368655fe2a337cc88e",
+    "manuscript/figures/example-after-qc.pdf": "428d61472634567c21be1ff837e1bdd97f1c25339e4c41981e486b093eedeb4f",
+    "manuscript/figures/main-result.pdf": "fbda457561525eb3b7f910eb1d0ddf152c07142f7be033fb3df0a196dbea6941",
+    "manuscript/figures/support-after-qc.pdf": "c0e3709b9f10e46eab054a638d8f85aae80142d7579562bb8b32ae861a172f17",
+    "manuscript/generated/abstract-result.tex": "dff25fdf1137c82aae63198d8b558ed7053a0d313384ce19a1e8e2dc26e407cc",
+    "manuscript/generated/calibration-results.tex": "5b7a7431f7924e632f12dc49d30eee42d91a97bec55538e680f686b98fe1e442",
+    "manuscript/generated/cohort-table.tex": "d764b549d9d2ddf04ec74b4d1fd2c91c8f3cf3b6ad0dd32b030e994e798a90c8",
+    "manuscript/generated/computation-results.tex": "3f52cf478f9a881c9eb1e3497219673278bac1590f8a3e31fd50720bc555b8c6",
+    "manuscript/generated/control-results.tex": "e8e46f879459e59203e30658cb82f554a21726bc026ebbc2d840c12174efebfe",
+    "manuscript/generated/discussion-result.tex": "e24328df5e6f8d69f44f0ecd5810fdee31ef33234a97511486e0e1c16d9a807a",
+    "manuscript/generated/finding-text.tex": "e189bc47f962179956fd764f9f8960aac76b043241c12379153c97344b8223c8",
+    "manuscript/generated/measured.tex": "a20fa028dc3aea5de4647442029dc2b2e5cf00b3aff426b527123c70c7b08bc9",
+    "manuscript/generated/primary-results.tex": "f367aeb099a928c2eb53cef815aac5f6747aed00ab82d7336dfd0efa59274a86",
+    "manuscript/generated/qc-text.tex": "919e89013d12a30c028d9c9b53f20587329139a3cbc5b22c7708ca9c5bdce390",
+    "manuscript/generated/results-table.tex": "70cf9c9bdaffa5c7143b9fc484e61ea400283c8f4122fc10cc1c1b4ce62bbc43"
+  },
+  "study": "865a9d51bcc0a7ad0f33",
+  "table_sha256": "0eba5a603b1ff4cb657b307f06b684254476d5b0ac8bf65670ae3c3e858bb92e"
+}

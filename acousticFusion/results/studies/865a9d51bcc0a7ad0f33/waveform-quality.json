@@ -1,0 +1,16 @@
+{
+  "channel_zero_samples": 630528000,
+  "clips_with_rail_sample": 5431,
+  "flag_rule": "absolute difference of date median broadband RMS from median of date medians >= 6 dB",
+  "flagged_dates": [
+    "20250529",
+    "20250609",
+    "20250610"
+  ],
+  "low_broadband_clips": 74,
+  "percent_samples_at_rail": 0.14345294737109215,
+  "rail_samples": 904511,
+  "silent_clips": 0,
+  "verified_clips": 6568,
+  "weighting": "equal eligible dates, blocks within date, and targets within block"
+}

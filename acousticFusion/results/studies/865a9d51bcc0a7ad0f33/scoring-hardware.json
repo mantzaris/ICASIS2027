@@ -1,0 +1,12 @@
+{
+  "connection": "Thunderbolt eGPU",
+  "cuda": "12.8",
+  "cuda_ms": 29963.810546875,
+  "gpu": "NVIDIA RTX 5000 Ada Generation",
+  "peak_allocated_bytes": 127810560,
+  "peak_reserved_bytes": 157286400,
+  "stage": "score",
+  "torch": "2.10.0+cu128",
+  "uuid": "GPU-10d1f16f-9e79-08bb-b2ba-3353c04422cf",
+  "wall_seconds": 29.965258208999785
+}

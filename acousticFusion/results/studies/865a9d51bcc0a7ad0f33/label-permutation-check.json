@@ -1,0 +1,17 @@
+{
+  "arms": [
+    "persistence",
+    "audio_flow",
+    "ais_flow",
+    "direct",
+    "student",
+    "fused_flow",
+    "unadjusted_flow",
+    "diffusion"
+  ],
+  "budget": 1,
+  "mask": 17,
+  "optimization_seed": 17,
+  "rows_per_arm": 741,
+  "status": "passed"
+}

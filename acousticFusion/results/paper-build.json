@@ -1,8 +1,8 @@
 {
-  "embedded_fonts": 17,
-  "has_held_out_results": false,
+  "embedded_fonts": 18,
+  "has_held_out_results": true,
   "pages": 6,
   "paper": "A4",
-  "sha256": "11989e0cd5139b06365af5f24e5c31ff112f78d16f80bf8b26aa139c423cf7d6",
+  "sha256": "7f64a8ebc2e06e867abbb3c58d53498268ca779525e35023b01ec159981e51ef",
   "template_zip_sha256": "f3f60811f538af721e2f959924f5c6db8eb5dc621f3af7440b2fd76359b812dd"
 }

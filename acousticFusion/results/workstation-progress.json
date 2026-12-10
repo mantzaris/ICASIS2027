@@ -23,6 +23,12 @@
     "small_artifacts": 5,
     "utc": "2026-12-10T19:50:07.313993+00:00"
   },
+  "paper": {
+    "note": "Reconciled against target-level exports and repeated the score and paper builds.",
+    "retained_large_files": {},
+    "small_artifacts": 70,
+    "utc": "2026-12-10T19:59:09.730345+00:00"
+  },
   "predict": {
     "note": null,
     "retained_large_files": {},

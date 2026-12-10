@@ -1,0 +1,16 @@
+{
+  "exported_forecast_rows_by_arm": {
+    "ais_flow": 39942,
+    "audio_flow": 39942,
+    "diffusion": 39942,
+    "direct": 39942,
+    "fused_flow": 39942,
+    "persistence": 13314,
+    "student": 39942,
+    "unadjusted_flow": 39942
+  },
+  "max_absolute_difference": 4.547473508864641e-13,
+  "source": "Public lossless per-target forecasts joined to the separate observation CSV",
+  "table_sha256": "0eba5a603b1ff4cb657b307f06b684254476d5b0ac8bf65670ae3c3e858bb92e",
+  "targets": 741
+}

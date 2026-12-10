@@ -1,0 +1,13 @@
+budget,subset,targets,blocks,dates,audio_minus_fused_wis_db
+1,target_rail_free,393,147,5,-0.27007779621106776
+1,target_and_retained_context_rail_free,213,76,5,0.014778837820123344
+1,flagged_date,457,100,3,-0.30238920261312036
+1,unflagged_date,284,60,2,-0.5333745985869353
+2,target_rail_free,393,147,5,-0.19926898696725964
+2,target_and_retained_context_rail_free,138,47,5,-0.06459074606920677
+2,flagged_date,457,100,3,-0.30929059963366257
+2,unflagged_date,284,60,2,-0.3156162460224646
+4,target_rail_free,393,147,5,-0.12638917603592925
+4,target_and_retained_context_rail_free,55,19,5,-0.08937124056147511
+4,flagged_date,457,100,3,-0.21940298849997097
+4,unflagged_date,284,60,2,-0.20609719107410604

@@ -1,0 +1,19 @@
+{
+  "cohort_sha256": "fff5b1d2ccd1065a92f0fca14b3f3273ae75546ad9b030e8a0e37b6fc41e53cc",
+  "output_hashes": {
+    "calibration.csv": "1b5af8c7bf3fce4de4b8bad416948ebdad97cd21b0b69d83608920ba1809c60e",
+    "example.csv": "17faec542237fd1d1d7b0793633a3ba30d55747e0a6b3ee9a0148b59aa8d751d",
+    "observations.csv": "0c5ba3017cfbd4498e340e5a043aaa66751a17bcb151e451f21b2d84dc17563c",
+    "outcome-levels.csv": "1408589d7ffd71b507fb9e4b222da33e145d4d3ffd91632962eca5536f3826f5",
+    "paired-arms.csv": "fd3fa1ca1c9b1357e56ae1ad7f0f4be4f64f11f95d81bb0e122bcbac910ce33b",
+    "paired-controls.csv": "3fde28afe2cfba740d351a8f2c6cf38f3814dc1f9d0c95dc75400afa90d62d47",
+    "per-day.csv": "61e6e08e6bd4b9875d16dc7dabaaa28a147dcd469385ec895106a508ee5c68c0",
+    "per-seed.csv": "379cac946af821ad8edeb0fc84e5ffe9e4c8b4748d61dc4feb34d85e8ab0cdae",
+    "quality-sensitivity.csv": "82a645655244d9e563b23cd723ceea81365b1f84a1b5391dc75e087bfb84253b",
+    "reliability.csv": "e6bf37841e00c4c03d33a593c8cb62a98d15f0e56ed5439a55316aa180614c54",
+    "source-contrasts.csv": "57438273e6a7d27f7d07a471e0c300a0dd0b8807dd94d0d2917a7e1c3b3891da",
+    "table.csv": "0eba5a603b1ff4cb657b307f06b684254476d5b0ac8bf65670ae3c3e858bb92e"
+  },
+  "prediction_shards": 396,
+  "settings_sha256": "6dbf9454f34b2cbebf1ae3291f306c2dcf9b9d4b4128134e9a0c4cf7c508ba6b"
+}

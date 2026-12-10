@@ -1,0 +1,11 @@
+{
+  "forecasts/ais_flow.csv.xz": "ab97f6e89666cdd8c48b8322893195bc28f4f948bb0d7b41d383bcd78c004b4a",
+  "forecasts/audio_flow.csv.xz": "f15f561fb2c159309e24f35720fc2317129c49b4753d52851b077f75cc5f553c",
+  "forecasts/diffusion.csv.xz": "734c17b7d9ac96dfecb36918d477ea89e913186ee1d6b89a50816d1646243803",
+  "forecasts/direct.csv.xz": "0d44c8b677c11da3f5abb3800a2f796413dc1da608647b0f77a6c78f93e52ac7",
+  "forecasts/fused_flow.csv.xz": "b8f190ba6de17ac04c92434ddc396d72b22c3ee63cb04721b2aa9861e283c4ad",
+  "forecasts/persistence.csv.xz": "f3301d0cfb11af3f532e46f816da89bb55635bb72e0b29559629d1c5f8cca48c",
+  "forecasts/student.csv.xz": "57d2ae3f138cd1faf7545f509f031e47cb5eb066bbd056f3dbf373a62b481230",
+  "forecasts/unadjusted_flow.csv.xz": "06b0d9288c1621f753ada96096d93fd5287ec6615f029a206479a60f64c39afd",
+  "observations.csv": "0c5ba3017cfbd4498e340e5a043aaa66751a17bcb151e451f21b2d84dc17563c"
+}
