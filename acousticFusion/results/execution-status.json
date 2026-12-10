@@ -1,10 +1,10 @@
 {
   "manifest_candidates": 6568,
-  "verified_wav_files": 4004,
-  "closed_inventory": false,
-  "frozen_cohort": false,
-  "source_hash": "75eb676292c3012b7b407c1b3b3fe4d32a2eb6f9ebd93d8c0278df9978952e4a",
+  "verified_wav_files": 6568,
+  "closed_inventory": true,
+  "frozen_cohort": true,
+  "source_hash": "25af802338f54531dc6963c5d8b4a3195479f9ba2eab965271e3ff4bb430c965",
   "expected_prediction_shards": 396,
-  "completed_prediction_shards": 0,
-  "results_available": false
+  "completed_prediction_shards": 396,
+  "results_available": true
 }

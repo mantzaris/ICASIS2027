@@ -62,7 +62,10 @@ def support(rows,cleaned=None):
     handles=[Line2D([],[],color=COLORS[p],marker=m,linestyle="none",label=lab) for p,m,lab in
              (("train","o","Training"),("validation","s","Validation"),("test","D","Held out"),("outside","x","Zero eligible blocks"))]
     if cleaned: handles.append(Line2D([],[],color="black",marker="_",linestyle="none",label="After waveform checks"))
-    a.legend(handles=handles,ncol=len(handles),frameon=False,loc="upper right",fontsize=7.3)
+    if cleaned is None:
+        a.legend(handles=handles,ncol=len(handles),frameon=False,loc="upper right",fontsize=7.3)
+    else:
+        fig.legend(handles=handles, ncol=len(handles), frameon=False, loc="outside upper center", fontsize=7.3)
     export(fig,"support" if cleaned is None else "support-after-qc")
 
 
@@ -175,8 +178,8 @@ def render_results():
     with np.load(grid_path, allow_pickle=False) as grid:
         densities = [grid[name] for name in ("audio_flow", "fused_flow")]
     for den,lev,color,ls in zip(densities,field["levels"],(NAVY,TEAL),("dashed","solid")):
-        contours=b.contour(field["x"],field["y"],den,levels=lev,colors=[color],linestyles=ls,linewidths=.9)
-        b.clabel(contours,fmt=dict(zip(lev,("95%","80%","50%"))),fontsize=6)
+        b.contour(field["x"],field["y"],den,levels=lev,colors=[color],linestyles=ls,linewidths=.9)
+    b.text(.035,.045,"50%, 80%, 95% mass (inner to outer)", transform=b.transAxes, fontsize=7)
     for j,method in enumerate((b.axvline,b.axhline)): method(field["thresholds"][j],ls=":",color=GRAY,lw=.7)
     b.scatter(*field["point"],color=RED,marker="x",s=30)
     b.set_xlabel("63 Hz band (dB re full scale)"); b.set_ylabel("125 Hz band (dB re full scale)")
@@ -231,7 +234,7 @@ def render_results():
     paper_text(gen, out, cohort, gains, result, table, NAMES)
     tracked = [gen/name for name in ("results-table.tex","measured.tex","finding-text.tex")]
     tracked += [gen/(name+".tex") for name in ("cohort-table","qc-text","abstract-result","primary-results",
-               "control-results","calibration-results","discussion-result","computation-results")]
+               "control-results","calibration-results","discussion-result","computation-results","daily-results","level-shift","model-results")]
     tracked += [FIG/(name+".pdf") for name in ("main-result","support-after-qc","example-after-qc","calibration")]
     save(gen/"receipt.json",{"study":out.name,"cohort_sha256":file_hash(RESULTS/"cohort/frozen.json"),
          "table_sha256":file_hash(out/"table.csv"),"files":{str(p.relative_to(ROOT)):file_hash(p) for p in tracked}})

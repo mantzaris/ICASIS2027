@@ -1,0 +1,610 @@
+{
+  "features/test/feature-trace.json": {
+    "cuda_kernel_events": 22,
+    "distinct_kernel_names": 19,
+    "local_trace_sha256": "97d58ec795e8cae81937f469c7b8ae46faff0721371317d27b2f4ea2903fe7cb",
+    "three_most_frequent": [
+      [
+        "void at::native::unrolled_elementwise_kernel<at::native::FillFunctor<c10::complex<double> >, std::array<char*, 1ul>, 4, TrivialOffsetCalculator<0, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, at::native::memory::LoadWithoutCast, at::native::memory::StoreWithoutCast>(int, at::native::FillFunctor<c10::complex<double> >, std::array<char*, 1ul>, TrivialOffsetCalculator<0, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, at::native::memory::LoadWithoutCast, at::native::memory::StoreWithoutCast)",
+        3
+      ],
+      [
+        "void at::native::reduce_kernel<512, 1, at::native::ReduceOp<double, at::native::MeanOps<double, double, double, double>, unsigned int, double, 4, 4> >(at::native::ReduceOp<double, at::native::MeanOps<double, double, double, double>, unsigned int, double, 4, 4>)",
+        2
+      ],
+      [
+        "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#6}::operator()() const::{lambda(double)#1}, std::array<char*, 2ul>, 4, TrivialOffsetCalculator<1, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, at::native::memory::LoadWithCast<1>, at::native::memory::StoreWithCast<1> >(int, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#6}::operator()() const::{lambda(double)#1}, std::array<char*, 2ul>, TrivialOffsetCalculator<1, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, at::native::memory::LoadWithCast<1>, at::native::memory::StoreWithCast<1>)",
+        1
+      ]
+    ]
+  },
+  "features/train/feature-trace.json": {
+    "cuda_kernel_events": 24,
+    "distinct_kernel_names": 20,
+    "local_trace_sha256": "44caa4c9c42f5901d0dd098512c9f719601acc0e0de503d4ad6baa77cb57b906",
+    "three_most_frequent": [
+      [
+        "void at::native::unrolled_elementwise_kernel<at::native::FillFunctor<c10::complex<double> >, std::array<char*, 1ul>, 4, TrivialOffsetCalculator<0, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, at::native::memory::LoadWithoutCast, at::native::memory::StoreWithoutCast>(int, at::native::FillFunctor<c10::complex<double> >, std::array<char*, 1ul>, TrivialOffsetCalculator<0, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, at::native::memory::LoadWithoutCast, at::native::memory::StoreWithoutCast)",
+        3
+      ],
+      [
+        "void at::native::vectorized_elementwise_kernel<2, at::native::FillFunctor<double>, std::array<char*, 1ul> >(int, at::native::FillFunctor<double>, std::array<char*, 1ul>)",
+        2
+      ],
+      [
+        "void at::native::reduce_kernel<512, 1, at::native::ReduceOp<double, at::native::MeanOps<double, double, double, double>, unsigned int, double, 4, 4> >(at::native::ReduceOp<double, at::native::MeanOps<double, double, double, double>, unsigned int, double, 4, 4>)",
+        2
+      ]
+    ]
+  },
+  "features/validation/feature-trace.json": {
+    "cuda_kernel_events": 22,
+    "distinct_kernel_names": 19,
+    "local_trace_sha256": "3f59d6506d9fda8cb242260e2da13f6388bb705cefd8669f515e58cf67f86e78",
+    "three_most_frequent": [
+      [
+        "void at::native::unrolled_elementwise_kernel<at::native::FillFunctor<c10::complex<double> >, std::array<char*, 1ul>, 4, TrivialOffsetCalculator<0, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, at::native::memory::LoadWithoutCast, at::native::memory::StoreWithoutCast>(int, at::native::FillFunctor<c10::complex<double> >, std::array<char*, 1ul>, TrivialOffsetCalculator<0, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, at::native::memory::LoadWithoutCast, at::native::memory::StoreWithoutCast)",
+        3
+      ],
+      [
+        "void at::native::reduce_kernel<512, 1, at::native::ReduceOp<double, at::native::MeanOps<double, double, double, double>, unsigned int, double, 4, 4> >(at::native::ReduceOp<double, at::native::MeanOps<double, double, double, double>, unsigned int, double, 4, 4>)",
+        2
+      ],
+      [
+        "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#6}::operator()() const::{lambda(double)#1}, std::array<char*, 2ul>, 4, TrivialOffsetCalculator<1, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, at::native::memory::LoadWithCast<1>, at::native::memory::StoreWithCast<1> >(int, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#6}::operator()() const::{lambda(double)#1}, std::array<char*, 2ul>, TrivialOffsetCalculator<1, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, at::native::memory::LoadWithCast<1>, at::native::memory::StoreWithCast<1>)",
+        1
+      ]
+    ]
+  },
+  "fits/ais_flow-17-32/fit-trace.json": {
+    "cuda_kernel_events": 2054,
+    "distinct_kernel_names": 64,
+    "local_trace_sha256": "a56406a60f62a0937a1343ebf4771ebd894587254217d1504858aae2385f7f94",
+    "three_most_frequent": [
+      [
+        "void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<float>, std::array<char*, 1ul> >(int, at::native::FillFunctor<float>, std::array<char*, 1ul>)",
+        270
+      ],
+      [
+        "void at::native::vectorized_elementwise_kernel<2, at::native::FillFunctor<long>, std::array<char*, 1ul> >(int, at::native::FillFunctor<long>, std::array<char*, 1ul>)",
+        244
+      ],
+      [
+        "void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 3ul> >(int, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 3ul>)",
+        196
+      ]
+    ]
+  },
+  "fits/ais_flow-17-64/fit-trace.json": {
+    "cuda_kernel_events": 2053,
+    "distinct_kernel_names": 64,
+    "local_trace_sha256": "d2d887a2d93ce50cb534fa81d7db72e509804bc990eae21493c3c5921b3a4543",
+    "three_most_frequent": [
+      [
+        "void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<float>, std::array<char*, 1ul> >(int, at::native::FillFunctor<float>, std::array<char*, 1ul>)",
+        270
+      ],
+      [
+        "void at::native::vectorized_elementwise_kernel<2, at::native::FillFunctor<long>, std::array<char*, 1ul> >(int, at::native::FillFunctor<long>, std::array<char*, 1ul>)",
+        244
+      ],
+      [
+        "void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 3ul> >(int, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 3ul>)",
+        196
+      ]
+    ]
+  },
+  "fits/ais_flow-29-32/fit-trace.json": {
+    "cuda_kernel_events": 2044,
+    "distinct_kernel_names": 64,
+    "local_trace_sha256": "14f750773da68d884ded5aa1d0f30f2a178cf77f1c36f49a50c973de068830c4",
+    "three_most_frequent": [
+      [
+        "void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<float>, std::array<char*, 1ul> >(int, at::native::FillFunctor<float>, std::array<char*, 1ul>)",
+        268
+      ],
+      [
+        "void at::native::vectorized_elementwise_kernel<2, at::native::FillFunctor<long>, std::array<char*, 1ul> >(int, at::native::FillFunctor<long>, std::array<char*, 1ul>)",
+        244
+      ],
+      [
+        "void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 3ul> >(int, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 3ul>)",
+        196
+      ]
+    ]
+  },
+  "fits/ais_flow-43-32/fit-trace.json": {
+    "cuda_kernel_events": 2043,
+    "distinct_kernel_names": 64,
+    "local_trace_sha256": "f5918b1b859b58566c39fdaf5c1c05de29fae66f511ded0f0365d1e50252823e",
+    "three_most_frequent": [
+      [
+        "void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<float>, std::array<char*, 1ul> >(int, at::native::FillFunctor<float>, std::array<char*, 1ul>)",
+        268
+      ],
+      [
+        "void at::native::vectorized_elementwise_kernel<2, at::native::FillFunctor<long>, std::array<char*, 1ul> >(int, at::native::FillFunctor<long>, std::array<char*, 1ul>)",
+        244
+      ],
+      [
+        "void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 3ul> >(int, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 3ul>)",
+        196
+      ]
+    ]
+  },
+  "fits/audio_flow-17-32/fit-trace.json": {
+    "cuda_kernel_events": 2056,
+    "distinct_kernel_names": 65,
+    "local_trace_sha256": "ae4fbe0e4f9d69e1134bf8e61286ae3beacefdf113a3dafeceb89536f202b258",
+    "three_most_frequent": [
+      [
+        "void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<float>, std::array<char*, 1ul> >(int, at::native::FillFunctor<float>, std::array<char*, 1ul>)",
+        270
+      ],
+      [
+        "void at::native::vectorized_elementwise_kernel<2, at::native::FillFunctor<long>, std::array<char*, 1ul> >(int, at::native::FillFunctor<long>, std::array<char*, 1ul>)",
+        244
+      ],
+      [
+        "void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 3ul> >(int, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 3ul>)",
+        196
+      ]
+    ]
+  },
+  "fits/audio_flow-17-64/fit-trace.json": {
+    "cuda_kernel_events": 2055,
+    "distinct_kernel_names": 64,
+    "local_trace_sha256": "e7e8c54d59a4bf5fbf77f1856e86d24f9dd20b3314dcd9c81684f155f098f260",
+    "three_most_frequent": [
+      [
+        "void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<float>, std::array<char*, 1ul> >(int, at::native::FillFunctor<float>, std::array<char*, 1ul>)",
+        270
+      ],
+      [
+        "void at::native::vectorized_elementwise_kernel<2, at::native::FillFunctor<long>, std::array<char*, 1ul> >(int, at::native::FillFunctor<long>, std::array<char*, 1ul>)",
+        244
+      ],
+      [
+        "void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 3ul> >(int, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 3ul>)",
+        196
+      ]
+    ]
+  },
+  "fits/audio_flow-29-32/fit-trace.json": {
+    "cuda_kernel_events": 2046,
+    "distinct_kernel_names": 64,
+    "local_trace_sha256": "7f66a19d4373fc56ce420abd14ecd073d046ba3ca5b5ecde4739bc28a83d0929",
+    "three_most_frequent": [
+      [
+        "void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<float>, std::array<char*, 1ul> >(int, at::native::FillFunctor<float>, std::array<char*, 1ul>)",
+        268
+      ],
+      [
+        "void at::native::vectorized_elementwise_kernel<2, at::native::FillFunctor<long>, std::array<char*, 1ul> >(int, at::native::FillFunctor<long>, std::array<char*, 1ul>)",
+        244
+      ],
+      [
+        "void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 3ul> >(int, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 3ul>)",
+        196
+      ]
+    ]
+  },
+  "fits/audio_flow-43-32/fit-trace.json": {
+    "cuda_kernel_events": 2045,
+    "distinct_kernel_names": 64,
+    "local_trace_sha256": "394b461c2b57b9cb706c82c5f003033ba3ff923797696e801cdb26cf06371a9c",
+    "three_most_frequent": [
+      [
+        "void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<float>, std::array<char*, 1ul> >(int, at::native::FillFunctor<float>, std::array<char*, 1ul>)",
+        268
+      ],
+      [
+        "void at::native::vectorized_elementwise_kernel<2, at::native::FillFunctor<long>, std::array<char*, 1ul> >(int, at::native::FillFunctor<long>, std::array<char*, 1ul>)",
+        244
+      ],
+      [
+        "void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 3ul> >(int, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 3ul>)",
+        196
+      ]
+    ]
+  },
+  "fits/diffusion-17-32/fit-trace.json": {
+    "cuda_kernel_events": 48,
+    "distinct_kernel_names": 27,
+    "local_trace_sha256": "1ff28da6cd858424f9e7dccf65fbdc41e6c45ed26cea6115b2ab7281a1567e51",
+    "three_most_frequent": [
+      [
+        "void cublasLt::splitKreduce_kernel<32, 16, int, float, float, float, float, false, float, float, float, true, false, false>(cublasLt::cublasSplitKParams<float>, float const*, float const*, float*, float*, float const*, float const*, float const*, float const*, float*, void*, long, float*, int*, float*, float*, float const*, float const*, float const*, float const*, float const*)",
+        5
+      ],
+      [
+        "void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<float>, std::array<char*, 1ul> >(int, at::native::FillFunctor<float>, std::array<char*, 1ul>)",
+        4
+      ],
+      [
+        "ampere_sgemm_32x32_sliced1x4_tn",
+        3
+      ]
+    ]
+  },
+  "fits/diffusion-17-64/fit-trace.json": {
+    "cuda_kernel_events": 48,
+    "distinct_kernel_names": 27,
+    "local_trace_sha256": "81bf1732aed2a9fb380eb555c78b8686a21178063b48cc4728ef1d80b301f42c",
+    "three_most_frequent": [
+      [
+        "void cublasLt::splitKreduce_kernel<32, 16, int, float, float, float, float, false, float, float, float, true, false, false>(cublasLt::cublasSplitKParams<float>, float const*, float const*, float*, float*, float const*, float const*, float const*, float const*, float*, void*, long, float*, int*, float*, float*, float const*, float const*, float const*, float const*, float const*)",
+        5
+      ],
+      [
+        "void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<float>, std::array<char*, 1ul> >(int, at::native::FillFunctor<float>, std::array<char*, 1ul>)",
+        4
+      ],
+      [
+        "ampere_sgemm_32x32_sliced1x4_tn",
+        3
+      ]
+    ]
+  },
+  "fits/diffusion-29-32/fit-trace.json": {
+    "cuda_kernel_events": 39,
+    "distinct_kernel_names": 20,
+    "local_trace_sha256": "8d53ffcbdbea8ed6f3febce32c9fb1072f851e5fcaf0a6b58f0d302b6ce131cd",
+    "three_most_frequent": [
+      [
+        "void cublasLt::splitKreduce_kernel<32, 16, int, float, float, float, float, false, float, float, float, true, false, false>(cublasLt::cublasSplitKParams<float>, float const*, float const*, float*, float*, float const*, float const*, float const*, float const*, float*, void*, long, float*, int*, float*, float*, float const*, float const*, float const*, float const*, float const*)",
+        5
+      ],
+      [
+        "void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<float>, std::array<char*, 1ul> >(int, at::native::FillFunctor<float>, std::array<char*, 1ul>)",
+        4
+      ],
+      [
+        "ampere_sgemm_32x32_sliced1x4_tn",
+        3
+      ]
+    ]
+  },
+  "fits/diffusion-43-32/fit-trace.json": {
+    "cuda_kernel_events": 38,
+    "distinct_kernel_names": 20,
+    "local_trace_sha256": "238dae6330b715dc7dbdf10c13699e718725e5b824ccbb855dfee02b74ae1fd4",
+    "three_most_frequent": [
+      [
+        "void cublasLt::splitKreduce_kernel<32, 16, int, float, float, float, float, false, float, float, float, true, false, false>(cublasLt::cublasSplitKParams<float>, float const*, float const*, float*, float*, float const*, float const*, float const*, float const*, float*, void*, long, float*, int*, float*, float*, float const*, float const*, float const*, float const*, float const*)",
+        5
+      ],
+      [
+        "void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<float>, std::array<char*, 1ul> >(int, at::native::FillFunctor<float>, std::array<char*, 1ul>)",
+        4
+      ],
+      [
+        "void cublasLt::splitKreduce_kernel<32, 16, int, float, float, float, float, false, float, float, float, true, true, false>(cublasLt::cublasSplitKParams<float>, float const*, float const*, float*, float*, float const*, float const*, float const*, float const*, float*, void*, long, float*, int*, float*, float*, float const*, float const*, float const*, float const*, float const*)",
+        3
+      ]
+    ]
+  },
+  "fits/direct-17-32/fit-trace.json": {
+    "cuda_kernel_events": 125,
+    "distinct_kernel_names": 39,
+    "local_trace_sha256": "28a8cae918efedf683e93913223a1fc85477390825a8d39929d21ee327a4bd79",
+    "three_most_frequent": [
+      [
+        "void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<float>, std::array<char*, 1ul> >(int, at::native::FillFunctor<float>, std::array<char*, 1ul>)",
+        31
+      ],
+      [
+        "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul> >(int, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul>)",
+        9
+      ],
+      [
+        "void at::native::index_elementwise_kernel<128, 4, at::native::flip_kernel_impl<at::native::OpaqueType<4> >(at::TensorIterator&)::{lambda(int)#1}>(long, at::native::flip_kernel_impl<at::native::OpaqueType<4> >(at::TensorIterator&)::{lambda(int)#1})",
+        8
+      ]
+    ]
+  },
+  "fits/direct-17-64/fit-trace.json": {
+    "cuda_kernel_events": 125,
+    "distinct_kernel_names": 39,
+    "local_trace_sha256": "10e1c51f9b1b5b90fa85e7e578e74571423cd2dfb893182ad24911a4354a947f",
+    "three_most_frequent": [
+      [
+        "void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<float>, std::array<char*, 1ul> >(int, at::native::FillFunctor<float>, std::array<char*, 1ul>)",
+        31
+      ],
+      [
+        "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul> >(int, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul>)",
+        9
+      ],
+      [
+        "void at::native::index_elementwise_kernel<128, 4, at::native::flip_kernel_impl<at::native::OpaqueType<4> >(at::TensorIterator&)::{lambda(int)#1}>(long, at::native::flip_kernel_impl<at::native::OpaqueType<4> >(at::TensorIterator&)::{lambda(int)#1})",
+        8
+      ]
+    ]
+  },
+  "fits/direct-29-32/fit-trace.json": {
+    "cuda_kernel_events": 115,
+    "distinct_kernel_names": 36,
+    "local_trace_sha256": "4887b42ec484478c842edde10e1af08a94ba1d8d4d6b7aead32a3abdf7e4f438",
+    "three_most_frequent": [
+      [
+        "void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<float>, std::array<char*, 1ul> >(int, at::native::FillFunctor<float>, std::array<char*, 1ul>)",
+        30
+      ],
+      [
+        "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul> >(int, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul>)",
+        9
+      ],
+      [
+        "void at::native::index_elementwise_kernel<128, 4, at::native::flip_kernel_impl<at::native::OpaqueType<4> >(at::TensorIterator&)::{lambda(int)#1}>(long, at::native::flip_kernel_impl<at::native::OpaqueType<4> >(at::TensorIterator&)::{lambda(int)#1})",
+        7
+      ]
+    ]
+  },
+  "fits/direct-43-32/fit-trace.json": {
+    "cuda_kernel_events": 115,
+    "distinct_kernel_names": 36,
+    "local_trace_sha256": "5ee3d28c6915219f7d0113106bb11a8024d9d75ca5f0810cd3c53bd9833ec0f1",
+    "three_most_frequent": [
+      [
+        "void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<float>, std::array<char*, 1ul> >(int, at::native::FillFunctor<float>, std::array<char*, 1ul>)",
+        30
+      ],
+      [
+        "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul> >(int, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul>)",
+        9
+      ],
+      [
+        "void at::native::index_elementwise_kernel<128, 4, at::native::flip_kernel_impl<at::native::OpaqueType<4> >(at::TensorIterator&)::{lambda(int)#1}>(long, at::native::flip_kernel_impl<at::native::OpaqueType<4> >(at::TensorIterator&)::{lambda(int)#1})",
+        7
+      ]
+    ]
+  },
+  "fits/fused_flow-17-32/fit-trace.json": {
+    "cuda_kernel_events": 2051,
+    "distinct_kernel_names": 64,
+    "local_trace_sha256": "abb52caaaf1f76325e5d801a2f88a9339f0a0f37559f24c51c0154fd07071679",
+    "three_most_frequent": [
+      [
+        "void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<float>, std::array<char*, 1ul> >(int, at::native::FillFunctor<float>, std::array<char*, 1ul>)",
+        268
+      ],
+      [
+        "void at::native::vectorized_elementwise_kernel<2, at::native::FillFunctor<long>, std::array<char*, 1ul> >(int, at::native::FillFunctor<long>, std::array<char*, 1ul>)",
+        244
+      ],
+      [
+        "void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 3ul> >(int, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 3ul>)",
+        196
+      ]
+    ]
+  },
+  "fits/fused_flow-17-64/fit-trace.json": {
+    "cuda_kernel_events": 2050,
+    "distinct_kernel_names": 64,
+    "local_trace_sha256": "af6e7f1aa0cf0af567cff4757201a1dbf0eac4398d918af37d8c401f7537f2f7",
+    "three_most_frequent": [
+      [
+        "void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<float>, std::array<char*, 1ul> >(int, at::native::FillFunctor<float>, std::array<char*, 1ul>)",
+        268
+      ],
+      [
+        "void at::native::vectorized_elementwise_kernel<2, at::native::FillFunctor<long>, std::array<char*, 1ul> >(int, at::native::FillFunctor<long>, std::array<char*, 1ul>)",
+        244
+      ],
+      [
+        "void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 3ul> >(int, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 3ul>)",
+        196
+      ]
+    ]
+  },
+  "fits/fused_flow-29-32/fit-trace.json": {
+    "cuda_kernel_events": 2042,
+    "distinct_kernel_names": 64,
+    "local_trace_sha256": "dbe5a1d3a4bbdf4691faefe4eab442ff6864f7cd9a05e32d0f0b2af884762e34",
+    "three_most_frequent": [
+      [
+        "void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<float>, std::array<char*, 1ul> >(int, at::native::FillFunctor<float>, std::array<char*, 1ul>)",
+        268
+      ],
+      [
+        "void at::native::vectorized_elementwise_kernel<2, at::native::FillFunctor<long>, std::array<char*, 1ul> >(int, at::native::FillFunctor<long>, std::array<char*, 1ul>)",
+        244
+      ],
+      [
+        "void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 3ul> >(int, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 3ul>)",
+        196
+      ]
+    ]
+  },
+  "fits/fused_flow-43-32/fit-trace.json": {
+    "cuda_kernel_events": 2041,
+    "distinct_kernel_names": 64,
+    "local_trace_sha256": "9a12ba462d8485e0e2ce66294baf54bddfa75736e4191a572becacba9c7d1df0",
+    "three_most_frequent": [
+      [
+        "void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<float>, std::array<char*, 1ul> >(int, at::native::FillFunctor<float>, std::array<char*, 1ul>)",
+        267
+      ],
+      [
+        "void at::native::vectorized_elementwise_kernel<2, at::native::FillFunctor<long>, std::array<char*, 1ul> >(int, at::native::FillFunctor<long>, std::array<char*, 1ul>)",
+        244
+      ],
+      [
+        "void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 3ul> >(int, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 3ul>)",
+        196
+      ]
+    ]
+  },
+  "fits/persistence/fit-trace.json": {
+    "cuda_kernel_events": 1442,
+    "distinct_kernel_names": 70,
+    "local_trace_sha256": "5d3277e26a63a321125b043bee8d0e23a61951d01fd3b30fedb1f6112e01dbe0",
+    "three_most_frequent": [
+      [
+        "void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<float>, std::array<char*, 1ul> >(int, at::native::FillFunctor<float>, std::array<char*, 1ul>)",
+        323
+      ],
+      [
+        "void at::native::vectorized_elementwise_kernel<2, at::native::FillFunctor<long>, std::array<char*, 1ul> >(int, at::native::FillFunctor<long>, std::array<char*, 1ul>)",
+        226
+      ],
+      [
+        "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::(anonymous namespace)::where_kernel_impl(at::TensorIterator&)::{lambda()#1}::operator()() const::{lambda()#11}::operator()() const::{lambda(bool, float, float)#1}>(at::TensorIteratorBase&, at::native::(anonymous namespace)::where_kernel_impl(at::TensorIterator&)::{lambda()#1}::operator()() const::{lambda()#11}::operator()() const::{lambda(bool, float, float)#1} const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::(anonymous namespace)::where_kernel_impl(at::TensorIterator&)::{lambda()#1}::operator()() const::{lambda()#11}::operator()() const::{lambda(bool, float, float)#1}>(at::TensorIteratorBase&, at::native::(anonymous namespace)::where_kernel_impl(at::TensorIterator&)::{lambda()#1}::operator()() const::{lambda()#11}::operator()() const::{lambda(bool, float, float)#1} const&)::{lambda(int)#1})",
+        60
+      ]
+    ]
+  },
+  "fits/student-17-0.001/fit-trace.json": {
+    "cuda_kernel_events": 165,
+    "distinct_kernel_names": 38,
+    "local_trace_sha256": "970b27fc2ab77da4607952fddd902b21bed5e4d48b6aa97172d120cd5b15efb2",
+    "three_most_frequent": [
+      [
+        "void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<float>, std::array<char*, 1ul> >(int, at::native::FillFunctor<float>, std::array<char*, 1ul>)",
+        22
+      ],
+      [
+        "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul> >(int, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul>)",
+        19
+      ],
+      [
+        "void at::native::vectorized_elementwise_kernel<4, at::native::AUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 2ul> >(int, at::native::AUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 2ul>)",
+        15
+      ]
+    ]
+  },
+  "fits/student-17-0.01/fit-trace.json": {
+    "cuda_kernel_events": 165,
+    "distinct_kernel_names": 38,
+    "local_trace_sha256": "e68fd3b6d624473147fd439e684894ce72021e8fc43059b6ceeb7e0641d56bac",
+    "three_most_frequent": [
+      [
+        "void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<float>, std::array<char*, 1ul> >(int, at::native::FillFunctor<float>, std::array<char*, 1ul>)",
+        22
+      ],
+      [
+        "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul> >(int, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul>)",
+        19
+      ],
+      [
+        "void at::native::vectorized_elementwise_kernel<4, at::native::AUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 2ul> >(int, at::native::AUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 2ul>)",
+        15
+      ]
+    ]
+  },
+  "fits/student-29-0.01/fit-trace.json": {
+    "cuda_kernel_events": 155,
+    "distinct_kernel_names": 33,
+    "local_trace_sha256": "6536e0933685befb6b2386f84127649cbd6d89e66677ed39fd9fd4a0f589bc67",
+    "three_most_frequent": [
+      [
+        "void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<float>, std::array<char*, 1ul> >(int, at::native::FillFunctor<float>, std::array<char*, 1ul>)",
+        22
+      ],
+      [
+        "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul> >(int, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul>)",
+        19
+      ],
+      [
+        "void at::native::vectorized_elementwise_kernel<4, at::native::AUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 2ul> >(int, at::native::AUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 2ul>)",
+        14
+      ]
+    ]
+  },
+  "fits/student-43-0.01/fit-trace.json": {
+    "cuda_kernel_events": 155,
+    "distinct_kernel_names": 33,
+    "local_trace_sha256": "bff8c86c3e95cb37747929d0df5cb39f8b0106fa45a902c94aa7bc445c9f4b6b",
+    "three_most_frequent": [
+      [
+        "void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<float>, std::array<char*, 1ul> >(int, at::native::FillFunctor<float>, std::array<char*, 1ul>)",
+        22
+      ],
+      [
+        "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul> >(int, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul>)",
+        19
+      ],
+      [
+        "void at::native::vectorized_elementwise_kernel<4, at::native::AUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 2ul> >(int, at::native::AUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 2ul>)",
+        14
+      ]
+    ]
+  },
+  "fits/unadjusted_flow-17-32/fit-trace.json": {
+    "cuda_kernel_events": 2049,
+    "distinct_kernel_names": 64,
+    "local_trace_sha256": "83c12eb0bd03275e59fb4b8bf807c4c466f519db2ff853a8aef102d7a2571443",
+    "three_most_frequent": [
+      [
+        "void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<float>, std::array<char*, 1ul> >(int, at::native::FillFunctor<float>, std::array<char*, 1ul>)",
+        268
+      ],
+      [
+        "void at::native::vectorized_elementwise_kernel<2, at::native::FillFunctor<long>, std::array<char*, 1ul> >(int, at::native::FillFunctor<long>, std::array<char*, 1ul>)",
+        244
+      ],
+      [
+        "void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 3ul> >(int, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 3ul>)",
+        196
+      ]
+    ]
+  },
+  "fits/unadjusted_flow-17-64/fit-trace.json": {
+    "cuda_kernel_events": 2048,
+    "distinct_kernel_names": 64,
+    "local_trace_sha256": "d55005eb4eef2d7ed0d5044ebcabef90dd9796e295c45f3afe53d8354857b13c",
+    "three_most_frequent": [
+      [
+        "void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<float>, std::array<char*, 1ul> >(int, at::native::FillFunctor<float>, std::array<char*, 1ul>)",
+        268
+      ],
+      [
+        "void at::native::vectorized_elementwise_kernel<2, at::native::FillFunctor<long>, std::array<char*, 1ul> >(int, at::native::FillFunctor<long>, std::array<char*, 1ul>)",
+        244
+      ],
+      [
+        "void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 3ul> >(int, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 3ul>)",
+        196
+      ]
+    ]
+  },
+  "fits/unadjusted_flow-29-32/fit-trace.json": {
+    "cuda_kernel_events": 2040,
+    "distinct_kernel_names": 64,
+    "local_trace_sha256": "882fb780dffc0efd33a03d6bb08584574a5c6358c0f2fb5215636a6e06939433",
+    "three_most_frequent": [
+      [
+        "void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<float>, std::array<char*, 1ul> >(int, at::native::FillFunctor<float>, std::array<char*, 1ul>)",
+        267
+      ],
+      [
+        "void at::native::vectorized_elementwise_kernel<2, at::native::FillFunctor<long>, std::array<char*, 1ul> >(int, at::native::FillFunctor<long>, std::array<char*, 1ul>)",
+        244
+      ],
+      [
+        "void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 3ul> >(int, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 3ul>)",
+        196
+      ]
+    ]
+  },
+  "fits/unadjusted_flow-43-32/fit-trace.json": {
+    "cuda_kernel_events": 2039,
+    "distinct_kernel_names": 64,
+    "local_trace_sha256": "9386e505bd6f294bf102960077bf9cecfecd62f874d5e3fb3978262cc0b13f1c",
+    "three_most_frequent": [
+      [
+        "void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<float>, std::array<char*, 1ul> >(int, at::native::FillFunctor<float>, std::array<char*, 1ul>)",
+        267
+      ],
+      [
+        "void at::native::vectorized_elementwise_kernel<2, at::native::FillFunctor<long>, std::array<char*, 1ul> >(int, at::native::FillFunctor<long>, std::array<char*, 1ul>)",
+        244
+      ],
+      [
+        "void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 3ul> >(int, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 3ul>)",
+        196
+      ]
+    ]
+  }
+}

@@ -16,7 +16,7 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-A port hydrophone that records intermittently leaves uncertainty about how loud the water is between readings. We test how much a contemporaneous vessel traffic report adds to one, two or four earlier acoustic measurements. The outcomes are the paired 63 and 125~Hz band levels of three-second recordings from Valencia, Spain. We withhold entire dates, thin the earlier acoustic readings in a nested order, and compare eight probabilistic predictors on identical targets. \input{generated/abstract-result.tex}
+A port hydrophone that records intermittently leaves uncertainty about how loud the water is between readings. We test what a contemporaneous traffic report from the Automatic Identification System (AIS) adds to one, two or four earlier acoustic measurements. The outcomes are the paired 63 and 125~Hz band levels of three-second recordings from Valencia, Spain. We withhold entire dates, thin the earlier acoustic readings in a nested order, and compare eight probabilistic predictors on identical targets. \input{generated/abstract-result.tex}
 \end{abstract}
 \keywords{Underwater acoustics, sensor data fusion, automatic identification system, port noise, probabilistic forecasting, hydrophones}
 
@@ -26,6 +26,8 @@ Consider a monitoring station with one usable acoustic reading in the last ten m
 The association between vessel traffic and received sound is well established. Bassett and colleagues combined a year of AIS and hydrophone measurements to estimate a vessel noise budget in Admiralty Inlet.\cite{bassett} Rogers, Wales and Means combined recent acoustics, traffic observations and environmental information to forecast ambient levels with a large array.\cite{rogers} Rovinelli and colleagues evaluated traffic-based sound fields against recordings from monitoring stations.\cite{rovinelli} Those studies motivate a more specific comparison. For a \emph{particular recorded window}, does access to a time-aligned traffic summary improve the predictive distribution of low-frequency sound? Scoring both forecasts against the same held-out waveform isolates the contribution of access to traffic under a stated acoustic sampling policy.
 
 We make two linked comparisons. First, we remove AIS or earlier audio and refit the same conditional model. We also test a proposed adjustment that carries an earlier acoustic residual forward as the reported traffic mix changes. Second, we compare that generator with persistence, direct quantile prediction, a bivariate Student distribution and conditional diffusion. Generating the two bands together gives a probability that both are elevated. The comparison therefore includes a joint event as well as marginal intervals. Our primary hypothesis is a reduction in the weighted interval score after adding traffic to one earlier recording. Whether that reduction increases as sampling becomes sparser is a separate question.
+
+The population of interest comprises recorded scenes at one receiver, each with at least one AIS-reported vessel. Extending this comparison to arbitrary minutes in the port would require knowing when the recorder was active and how the benchmark sampled its recordings.
 
 \clearpage
 \section{A date-separated cohort at the Port of Valencia}
@@ -44,8 +46,8 @@ We construct disjoint ten-minute UTC blocks. After removing overlaps, we select 
 \label{fig:support}
 \end{figure}
 
-\input{generated/qc-text.tex}
-The resulting population comprises recorded scenes at one receiver. Every eligible scene contains at least one AIS-reported vessel. The distribution of noise across arbitrary minutes in the port would also depend on when the recorder was active and how the public benchmark sampled its recordings.
+\input{generated/qc-text.tex}\par
+
 
 \clearpage
 \section{From two information sources to a paired noise estimate}
@@ -97,25 +99,40 @@ We average bands within target, targets within block, blocks within date, and fi
 \label{tab:results}\centering\small\input{generated/results-table.tex}
 \end{table}
 
+\input{generated/model-results.tex}\par
+
 \clearpage
 \section{What changes when traffic or audio is removed?}
-\input{generated/primary-results.tex}
+\input{generated/primary-results.tex}\par
+
 \begin{figure}[ht]
 \centering\includegraphics[width=\linewidth]{figures/main-result.pdf}
 \caption{Left, WIS gains from adding AIS on each held-out date and their equal-date mean. The one-minus-four gain contrast is \GainInt~dB. Right, 50\%, 80\% and 95\% joint predictive-mass contours for the same one-clip target and optimization seed. A predeclared hash chose this example. The cross is its subsequent measurement. Dotted lines mark the two training thresholds.}
 \label{fig:main}
 \end{figure}
-\input{generated/control-results.tex}
-\input{generated/calibration-results.tex}
+\input{generated/control-results.tex}\par
+
+\begin{table}[ht]
+\caption{One-clip AIS gain in dB on each date and after omitting each date or consecutive run. Positive gain favors fusion. Each run's omission appears on its first date. \emph{Both high} counts recordings above both training thresholds.}
+\label{tab:influence}\centering\small\input{generated/daily-results.tex}
+\end{table}
+
+\input{generated/calibration-results.tex}\par
 
 \clearpage
 \section{Interpretation and reproducibility}
-\input{generated/discussion-result.tex}
-The five test dates fall in three calendar runs, May 29--30, June 9--10 and June 12. We report date-specific gains and leave-one-date and leave-one-run summaries. These ranges describe variation over the recorded dates. The three fitted seeds and thousands of conditional draws quantify other sources of variation and supply no additional independent recording days.
+\input{generated/discussion-result.tex}\par
+
+The five dates fall in three calendar runs. The omission results describe variation across those runs. Additional fitted seeds and conditional draws supply no independent recording days.
+
+\input{generated/level-shift.tex}\par
+
+Mistiming an AIS panel worsened the fused prediction, while withholding AIS improved it on the outage subset. Sensitivity to report timing therefore coexisted with poorer held-out accuracy than a model trained on acoustic history alone.
 
 The traffic annotations are retrospective snapshots. The release supplies aggregate class and range summaries and a primary vessel identifier. Other contributors, including vessels outside the annotation area and sources without AIS, can affect a hydrophone reading. The study estimates the total received levels at the receiver, conditional on the recorded panel. A sensor deployment with delayed AIS messages, a different transfer function or continuous coverage would pose a different prediction problem.
 
-\input{generated/computation-results.tex}
+\input{generated/computation-results.tex}\par
+
 The public archive contains separate target predictions and measured levels, frozen masks and donor assignments, and the inputs for each figure. We repeated scoring and typesetting and reconciled the table against the exported per-target quantiles and joint probabilities. The dataset is distributed under CC BY 4.0.\cite{release} The source and results are available in the \href{https://github.com/mantzaris/ICASIS2027/tree/main/acousticFusion}{ICASIS2027 acousticFusion repository}.
 
 \bibliographystyle{spiebib}

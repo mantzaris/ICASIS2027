@@ -1,0 +1,19 @@
+{
+  "abstract_words_from_pdf": 158,
+  "all_pages_visually_reviewed": true,
+  "embedded_fonts": 20,
+  "grayscale_main_comparison_reviewed": true,
+  "pages": 6,
+  "paper_sha256": "656fb752fac1b17c0e00faec8f0002185543360f7067525bb2d051025f2e3d2d",
+  "paper_size": "A4",
+  "rasterizer": "pdftoppm -r 110 -png",
+  "references": 9,
+  "reviewed_page_png_sha256": {
+    "page-1.png": "8b0b348afd8d05fe66bad7009c7eb5cf04504c32f5aa57db3556e0891f78d6d7",
+    "page-2.png": "2d7d1afd9be17ed2296cd62839dc706a72f008f1850a980d92fcba50f342ced9",
+    "page-3.png": "6e96fb8aa65b04de75e1effaeabb5477bb6b5dea25366d19941789ae4cfe9212",
+    "page-4.png": "aa985d888891eff6cec58ef7912248163aad0cd31a9a27a70dd390ef27a7268a",
+    "page-5.png": "211e11d87aa5b8302bc2ef83862fc19b492d840c8e691a8d8ba41cf91ffc2941",
+    "page-6.png": "74984ddffe6c139a30907459549e7bd23ef87588fedfa773fd62196c3659d758"
+  }
+}

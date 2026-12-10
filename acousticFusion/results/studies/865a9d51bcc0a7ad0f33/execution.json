@@ -1,0 +1,104 @@
+{
+  "connection": "Thunderbolt",
+  "cuda": "12.8",
+  "elapsed_definition": "Synchronized wall time per stage, including its I/O. The sum includes one score and reconciliation pass. Network acquisition and TeX are outside it.",
+  "gpu": "NVIDIA RTX 5000 Ada Generation",
+  "numerical_checks": {
+    "chunk_size_check": "passed",
+    "lock_sha256": "6dbf9454f34b2cbebf1ae3291f306c2dcf9b9d4b4128134e9a0c4cf7c508ba6b",
+    "prediction_inputs": "No held-out label field or file is read by predict().",
+    "source_removal_invariance": "passed"
+  },
+  "peak_definition": "Highest PyTorch CUDA allocation on this device in one scientific stage. Reserved memory includes the CUDA caching allocator.",
+  "peak_torch_allocated_bytes": 332146688,
+  "peak_torch_reserved_bytes": 442499072,
+  "stages": {
+    "checks": {
+      "connection": "Thunderbolt eGPU",
+      "cuda": "12.8",
+      "cuda_ms": 934.7203369140625,
+      "gpu": "NVIDIA RTX 5000 Ada Generation",
+      "peak_allocated_bytes": 76423168,
+      "peak_reserved_bytes": 117440512,
+      "stage": "checks",
+      "torch": "2.10.0+cu128",
+      "uuid": "GPU-10d1f16f-9e79-08bb-b2ba-3353c04422cf",
+      "wall_seconds": 0.9349026780000713
+    },
+    "features": {
+      "connection": "Thunderbolt eGPU",
+      "cuda": "12.8",
+      "cuda_ms": 33344.85546875,
+      "gpu": "NVIDIA RTX 5000 Ada Generation",
+      "peak_allocated_bytes": 138997760,
+      "peak_reserved_bytes": 140509184,
+      "stage": "features",
+      "torch": "2.10.0+cu128",
+      "uuid": "GPU-10d1f16f-9e79-08bb-b2ba-3353c04422cf",
+      "wall_seconds": 33.34642118000011
+    },
+    "fit": {
+      "connection": "Thunderbolt eGPU",
+      "cuda": "12.8",
+      "cuda_ms": 282295.90625,
+      "gpu": "NVIDIA RTX 5000 Ada Generation",
+      "peak_allocated_bytes": 332146688,
+      "peak_reserved_bytes": 442499072,
+      "stage": "fit",
+      "torch": "2.10.0+cu128",
+      "uuid": "GPU-10d1f16f-9e79-08bb-b2ba-3353c04422cf",
+      "wall_seconds": 282.30840038899987
+    },
+    "predict": {
+      "connection": "Thunderbolt eGPU",
+      "cuda": "12.8",
+      "cuda_ms": 98039.1015625,
+      "gpu": "NVIDIA RTX 5000 Ada Generation",
+      "peak_allocated_bytes": 233004032,
+      "peak_reserved_bytes": 278921216,
+      "stage": "predict",
+      "torch": "2.10.0+cu128",
+      "uuid": "GPU-10d1f16f-9e79-08bb-b2ba-3353c04422cf",
+      "wall_seconds": 98.04371282900001
+    },
+    "reconcile": {
+      "connection": "Thunderbolt eGPU",
+      "cuda": "12.8",
+      "cuda_ms": 2821.796875,
+      "gpu": "NVIDIA RTX 5000 Ada Generation",
+      "peak_allocated_bytes": 383488,
+      "peak_reserved_bytes": 2097152,
+      "stage": "reconcile",
+      "torch": "2.10.0+cu128",
+      "uuid": "GPU-10d1f16f-9e79-08bb-b2ba-3353c04422cf",
+      "wall_seconds": 2.8220949699998528
+    },
+    "score": {
+      "connection": "Thunderbolt eGPU",
+      "cuda": "12.8",
+      "cuda_ms": 29128.125,
+      "gpu": "NVIDIA RTX 5000 Ada Generation",
+      "peak_allocated_bytes": 127810560,
+      "peak_reserved_bytes": 157286400,
+      "stage": "score",
+      "torch": "2.10.0+cu128",
+      "uuid": "GPU-10d1f16f-9e79-08bb-b2ba-3353c04422cf",
+      "wall_seconds": 29.12953273599942
+    },
+    "signal-qc": {
+      "connection": "Thunderbolt eGPU",
+      "cuda": "12.8",
+      "cuda_ms": 77897.1875,
+      "gpu": "NVIDIA RTX 5000 Ada Generation",
+      "peak_allocated_bytes": 49428992,
+      "peak_reserved_bytes": 81788928,
+      "stage": "signal-qc",
+      "torch": "2.10.0+cu128",
+      "uuid": "GPU-10d1f16f-9e79-08bb-b2ba-3353c04422cf",
+      "wall_seconds": 77.90052401699995
+    }
+  },
+  "sum_scientific_stage_wall_seconds": 523.5506861209992,
+  "torch": "2.10.0+cu128",
+  "uuid": "GPU-10d1f16f-9e79-08bb-b2ba-3353c04422cf"
+}

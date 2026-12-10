@@ -4664,26 +4664,26 @@
   "stage/reconcile.json": {
     "connection": "Thunderbolt eGPU",
     "cuda": "12.8",
-    "cuda_ms": 2826.57421875,
+    "cuda_ms": 2740.3427734375,
     "gpu": "NVIDIA RTX 5000 Ada Generation",
     "peak_allocated_bytes": 383488,
     "peak_reserved_bytes": 2097152,
     "stage": "reconcile",
     "torch": "2.10.0+cu128",
     "uuid": "GPU-10d1f16f-9e79-08bb-b2ba-3353c04422cf",
-    "wall_seconds": 2.8269726949997676
+    "wall_seconds": 2.74063483000009
   },
   "stage/score.json": {
     "connection": "Thunderbolt eGPU",
     "cuda": "12.8",
-    "cuda_ms": 31602.15625,
+    "cuda_ms": 29324.986328125,
     "gpu": "NVIDIA RTX 5000 Ada Generation",
     "peak_allocated_bytes": 127810560,
     "peak_reserved_bytes": 157286400,
     "stage": "score",
     "torch": "2.10.0+cu128",
     "uuid": "GPU-10d1f16f-9e79-08bb-b2ba-3353c04422cf",
-    "wall_seconds": 31.60376496400022
+    "wall_seconds": 29.32641544800026
   },
   "stage/signal-qc.json": {
     "connection": "Thunderbolt eGPU",
