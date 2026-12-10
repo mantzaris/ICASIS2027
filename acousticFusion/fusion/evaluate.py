@@ -9,6 +9,7 @@ from .cohort import cohort_files
 from .design import grouped_weights, weight_quantiles
 from .measure import measured
 from .metadata import write_rows
+from .quality import quality_sensitivity
 from .sampling import predict_rows, wis
 from .storage import (ARMS, BUDGETS, MASKS, SEEDS, RESULTS, RUN, file_hash, load, prediction_dir, save,
                       temporary_target, tensor_load, verified)
@@ -288,6 +289,7 @@ def score():
                 by_partition.append({"partition":partition,"targets":len(ypart),"band_hz":band,
                                      "p10_dbfs":q[0].item(),"median_dbfs":q[1].item(),"p90_dbfs":q[2].item()})
         write_rows(out/"outcome-levels.csv",by_partition)
+        quality_sensitivity(cohort, data, aligned, out)
         save(out/"decision.json",decision)
         # Deliberately attach two different label maps to an otherwise identical test input view.
         # The model API accepts only whitelisted predictors; verify the actual forecast as well.

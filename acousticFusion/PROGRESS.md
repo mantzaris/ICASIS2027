@@ -53,3 +53,9 @@ The paper generator now takes its cohort table, date- and run-omission ranges, a
 ## 2026-12-10 | Portable reproduction path
 
 The clean-export check takes a Git archive of main, removes the generated manuscript material from the export, then rebuilds it using the compact forecasts and observed levels. The full WAV cache and model checkpoints are kept locally. The distributed compiled template example matches the new workstation receipt.
+
+## 2026-12-10 | Verified audio and frozen cohort
+
+Retrieved all 6,568 selected PORTIA WAVs, totalling 10,088,736,992 bytes. Size, CRC and SHA-256 were checked before signal processing. GPU QC retained every window and found 6,568 distinct canonical channel-zero PCM hashes. The freeze on main at d39c02d fixes 762 blocks and 2,125 training, 654 validation and 741 test targets. The five test dates contribute 149, 235, 135, 173 and 49 targets. All 15 dates pass the prespecified support floor. The compact per-file waveform ledger, date allocations, nested slot orders, outage blocks and wrong-time donors are in results/cohort. The empirical manuscript now uses the post-verification cohort and draws its results from saved predictions.
+
+While fitting and before examining held-out scores, we specified a descriptive check motivated by the waveform ledger. We will compare the paired acoustic-only minus fused WIS on targets with no digital rail sample, on targets whose retained earlier recordings also avoid the rails, and on dates with and without the prespecified 6 dB broadband median-shift flag. Each subset uses the original date/block weighting over its own eligible rows. These diagnostics do not change the frozen primary cohort, training or model selection. A broadband change alone cannot identify a change in recorder gain.
