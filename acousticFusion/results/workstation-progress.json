@@ -11,6 +11,12 @@
     "small_artifacts": 8,
     "utc": "2026-12-10T19:48:07.972850+00:00"
   },
+  "fit": {
+    "note": null,
+    "retained_large_files": {},
+    "small_artifacts": 1,
+    "utc": "2026-12-10T19:55:35.112986+00:00"
+  },
   "freeze": {
     "note": null,
     "retained_large_files": {},
