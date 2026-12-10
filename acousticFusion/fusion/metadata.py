@@ -10,7 +10,7 @@ from .storage import DATA, RESULTS, ROOT, candidates, key, load, save
 def write_rows(path, rows):
     path.parent.mkdir(parents=True,exist_ok=True)
     with path.open("w",newline="") as output:
-        writer = csv.DictWriter(output,fieldnames=list(rows[0]))
+        writer = csv.DictWriter(output,fieldnames=list(rows[0]),lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
 

@@ -1,6 +1,6 @@
 """Training-date cross-fitting, validation selection, resume, and measurement on CUDA."""
 import math
-from pathlib import Path
+from contextlib import nullcontext
 import torch
 from torch.nn import functional as F
 from plan.fusion_kernels import require_ada
@@ -71,7 +71,7 @@ def train_one(work, arm, seed, parameter, train, y, val, yv, full, caches, weigh
     optimizer = torch.optim.AdamW(network.parameters(),lr=.001,weight_decay=.0001)
     generator = generator_for("optimizer",seed)
     n, stale, first, best = len(y), 0, 0, math.inf
-    resume, best_path = folder/"last.pt", folder/"best.pt"
+    resume = folder/"last.pt"
     best_state = None
     if verified(resume):
         prior = tensor_load(resume,device)
@@ -100,7 +100,7 @@ def train_one(work, arm, seed, parameter, train, y, val, yv, full, caches, weigh
                             values = [field[budget[part],missing[part],ix[part]] for field in fold_inputs[:3]]
                             X,anchor,scale = values
                             with torch.profiler.profile(activities=[torch.profiler.ProfilerActivity.CPU,
-                                    torch.profiler.ProfilerActivity.CUDA]) if epoch==0 and step==0 and batch_start==0 else __import__("contextlib").nullcontext() as profile:
+                                    torch.profiler.ProfilerActivity.CUDA]) if epoch==0 and step==0 and batch_start==0 else nullcontext() as profile:
                                 loss = loss_at(network,X,y[ix[part]],anchor,scale,full["threshold"],generator,parameter)
                                 if not loss.is_cuda or not loss.isfinite().item():
                                     raise ValueError(f"Nonfinite training loss for {arm}")

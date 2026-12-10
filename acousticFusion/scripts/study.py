@@ -40,6 +40,15 @@ def build_paper():
     folder=ROOT/"manuscript"
     build=folder/"build"
     build.mkdir(exist_ok=True)
+    if (folder/"generated/measured.tex").is_file():
+        _,work=cohort_files()
+        out=RESULTS/"studies"/work.name
+        receipt=load(folder/"generated/receipt.json")
+        table_sha=file_hash(out/"table.csv")
+        if (receipt["study"]!=work.name or receipt["cohort_sha256"]!=file_hash(RESULTS/"cohort/frozen.json")
+                or receipt["table_sha256"]!=table_sha or load(out/"reconciliation.json")["table_sha256"]!=table_sha
+                or any(file_hash(ROOT/name)!=sha for name,sha in receipt["files"].items())):
+            raise ValueError("Regenerate the reconciled table and figures for the current cohort before typesetting.")
     subprocess.run(["latexmk","-gg","-pdf","-interaction=nonstopmode","-halt-on-error",
                     "-file-line-error","-outdir=build","main.tex"],cwd=folder,check=True,stdout=subprocess.DEVNULL)
     metadata=subprocess.check_output(["pdfinfo","build/main.pdf"],cwd=folder,text=True)
@@ -100,7 +109,12 @@ def pipeline(args):
     environment=dict(os.environ,CUBLAS_WORKSPACE_CONFIG=":4096:8")
     def run(command):
         subprocess.run([sys.executable,*map(str,command)],cwd=ROOT,check=True,env=environment)
-    run([launcher,"--check","--receipt",RUN/"preflight/ada.json"])
+    command=[sys.executable,str(launcher),"--check","--receipt",str(RUN/"preflight/ada.json")]
+    probe=subprocess.run(command,cwd=ROOT,env=environment,text=True,capture_output=True)
+    if probe.returncode:
+        reason=(probe.stderr or probe.stdout).strip()
+        save(RUN/"preflight/attempt.json",{"result":"failed","returncode":probe.returncode,"message":reason})
+        raise SystemExit(reason)
     run([launcher,script,"checks"])
     run([script,"audit"])
     extra=[]

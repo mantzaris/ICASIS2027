@@ -47,15 +47,23 @@ def predict_rows(network, X, anchor, scale, threshold, ids, seed, draws, chunk=5
                 shape = (2.01 + torch.nn.functional.softplus(network.raw_df)).detach().expand(draws)/2
                 chi = torch.stack([2*torch._standard_gamma(shape, generator=g) for g in generators]).clamp_min(1e-12)
             parts = []
-            for offset in range(0, draws, chunk):
-                cut = slice(offset,min(offset+chunk,draws))
-                z = base[:,cut]
-                cond = X[section,None,:].expand(count,z.shape[1],-1)
-                if isinstance(network,Student):
-                    residual = network.sample_with_gamma(cond, z, chi[:,cut])
-                else:
-                    residual = network.sample(cond,z)
-                parts.append(anchor[section,None,:] + scale[section,None,:]*residual)
+            offset, width = 0, chunk
+            while offset < draws:
+                cut = slice(offset,min(offset+width,draws))
+                try:
+                    z = base[:,cut]
+                    cond = X[section,None,:].expand(count,z.shape[1],-1)
+                    if isinstance(network,Student):
+                        residual = network.sample_with_gamma(cond, z, chi[:,cut])
+                    else:
+                        residual = network.sample(cond,z)
+                    parts.append(anchor[section,None,:] + scale[section,None,:]*residual)
+                    offset = cut.stop
+                except torch.OutOfMemoryError:
+                    if width == 1:
+                        raise
+                    width = max(1, width//2)
+                    torch.cuda.empty_cache()
             samples = torch.cat(parts,1)
         q, p = summarize(samples,threshold)
         result_q.append(q)

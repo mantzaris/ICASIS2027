@@ -1,0 +1,25 @@
+{
+  "bitwise_repeat_checked": [
+    "manuscript/main.pdf",
+    "manuscript/figures/*.pdf",
+    "manuscript/figures/*.svg",
+    "manuscript/figures/*.png",
+    "manuscript/generated/metadata-rows.tex",
+    "results/audit/dates.csv"
+  ],
+  "mode": "observed metadata, pre-waveform",
+  "sha256": {
+    "manuscript/figures/example-candidate.pdf": "428d61472634567c21be1ff837e1bdd97f1c25339e4c41981e486b093eedeb4f",
+    "manuscript/figures/example-candidate.png": "70708f8ac55e4a247a1106668e4fe97a9c2316450a9004d2a474dc3162c7aab0",
+    "manuscript/figures/example-candidate.svg": "dcbacd5b414c44be09c48b90b581b2b9a0a458d7b60e3616493408d0bfdace82",
+    "manuscript/figures/support.pdf": "6b34d2a4c5b739a2ab8abf1888fc14190cc2de880ed0f9d00cbc95060d9ced64",
+    "manuscript/figures/support.png": "2e3418dd63e4d21ee3501dff6eb113a18c6637536658f5faa52e877342243a19",
+    "manuscript/figures/support.svg": "d7e95d67d534c6f938eefbbdd657e2b373f50ac3c50bbce1676635e527f04368",
+    "manuscript/generated/metadata-rows.tex": "785795b2b7e51246a97f9e86ac9acb1d520741c4eb5f4e498a6c2a793bd4ae99",
+    "manuscript/main.pdf": "11aaa1c13d1369929f0cc34414eeb8461f78f14ab843fc4957078b1d69cd52f7",
+    "plan/cross_task_blocks.jsonl": "e97b07289001c8b120f99add809a64709d684caa8ba6f36cc6b40a5a65f1ca9b",
+    "plan/portia_cross_task_audit.json": "85edee8b07b3f2328d6d5d67e9df8a1f4af2a3f98b1b2400c51cbd4ec7cc1c8a",
+    "results/audit/dates.csv": "c78cda05d8884520ad80f7dc68c4b0290f005ca2515d6c76cb789219bbf84f39",
+    "results/audit/example.csv": "7ae5061eeb36f109476cfdb274a51a897615707307b3b5460bfdb7047d798b4e"
+  }
+}

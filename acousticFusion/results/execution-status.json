@@ -1,0 +1,47 @@
+{
+  "acquisition": "Selective retrieval attempted. DNS resolution for zenodo.org failed. No candidate WAV matched accessible local files.",
+  "checked_utc": "2026-12-10T18:33:53.156710+00:00",
+  "connection": "Thunderbolt eGPU",
+  "data_backed_results": "Three verified public manifests, candidate support, control pairing, real timestamp and AIS examples.",
+  "device_identified": "NVIDIA RTX 5000 Ada Generation",
+  "gpu_equations": "The supplied launcher stopped before numerical execution.",
+  "hardware_attempt": {
+    "message": "Ada preflight failed: nvidia-smi cannot access the selected Ada. NVIDIA-SMI has failed because it couldn't communicate with the NVIDIA driver. Make sure that the latest NVIDIA driver is installed and running.",
+    "result": "failed",
+    "returncode": 2
+  },
+  "measured_gpu_runtime_seconds": null,
+  "measured_peak_gpu_memory_bytes": null,
+  "nvidia_device_nodes_exposed": false,
+  "remote_publication": "GitHub contents API returned HTTP 403; local git could not resolve github.com. Original checkout was read-only.",
+  "state": {
+    "closed_inventory": false,
+    "completed_prediction_shards": 0,
+    "expected_prediction_shards": 396,
+    "frozen_cohort": false,
+    "manifest_candidates": 6568,
+    "results_available": false,
+    "source_hash": "6f3a6c55e3ddd70cbfe277e283131c6e2cc33a1ba0af02b8ac7b1625415a40e1",
+    "verified_wav_files": 0
+  },
+  "validation": {
+    "candidate_and_control_keys": "passed",
+    "compiled_modules": "passed",
+    "metadata_audit_matches_handoff": true,
+    "repeated_build_sha256": "11aaa1c13d1369929f0cc34414eeb8461f78f14ab843fc4957078b1d69cd52f7",
+    "verified_six_page_paper": {
+      "embedded_fonts": 17,
+      "has_held_out_results": false,
+      "pages": 6,
+      "paper": "A4",
+      "sha256": "11aaa1c13d1369929f0cc34414eeb8461f78f14ab843fc4957078b1d69cd52f7",
+      "template_zip_sha256": "f3f60811f538af721e2f959924f5c6db8eb5dc621f3af7440b2fd76359b812dd"
+    },
+    "wav_header_format_checks": [
+      16,
+      24,
+      32
+    ],
+    "zip64_cross_disk_envelope": "passed"
+  }
+}

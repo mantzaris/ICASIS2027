@@ -12,7 +12,7 @@ from .measure import measured
 from .metadata import write_rows
 from .models import model
 from .sampling import predict_rows, wis
-from .storage import ARMS,BUDGETS,MASKS,SEEDS,RESULTS,file_hash,load,save,seal,tensor_load,tensor_save,verified
+from .storage import ARMS,BUDGETS,MASKS,SEEDS,RESULTS,RUN,file_hash,load,save,seal,tensor_load,tensor_save,verified
 from .train import fit_path, inputs
 
 
@@ -310,6 +310,43 @@ def score():
             d0=aligned[comparator,1,17][2]; d1=aligned["fused_flow",1,17][2]
             for d in dates:
                 contrasts.append({"comparator":comparator,"day":d,**dict(zip(METRICS,(d0[d]-d1[d]).tolist()))})
+        comparator=lock["simpler_comparator"]
+        conventional,flow=means(comparator,1),means("fused_flow",1)
+        delta=torch.stack([aligned[comparator,1,17][2][d][0]-aligned["fused_flow",1,17][2][d][0] for d in dates])
+        omissions=[delta[torch.arange(len(dates),device=device)!=i].mean() for i in range(len(dates)) if len(dates)>1]
+        cov_change=(flow[1:3]-.8).abs()-(conventional[1:3]-.8).abs()
+        controls={}
+        for control in ("outage","wrong_time"):
+            eligible=[r for r in stress if r["arm"]=="fused_flow" and r["k"]==1 and r["condition"]==control]
+            if eligible:
+                controls[control]={"targets":sum(r["paired_targets"] for r in eligible),
+                    "days":len(eligible),"wis_change":torch.tensor([r["wis"] for r in eligible],device=device,
+                                                                dtype=torch.float64).mean().item()}
+        decision={"validation_comparator":comparator,"comparator_minus_flow_wis":delta.mean().item(),
+                  "comparator_minus_flow_brier":(conventional[-1]-flow[-1]).item(),
+                  "coverage_error_change":cov_change.tolist(),"omission_gains":[v.item() for v in omissions],
+                  "consistent_flow_advantage":bool(omissions and delta.mean()>0 and torch.stack(omissions).min()>0
+                        and conventional[-1]>flow[-1] and (cov_change<=.05).all()),
+                  "unadjusted_minus_adjusted_wis":(means("unadjusted_flow",1)[0]-flow[0]).item(),
+                  "best_observed_one_clip_arm":min(ARMS,key=lambda a:means(a,1)[0].item()),"paired_controls":controls}
+        save(out/"decision.json",decision)
+        # Deliberately attach two different label maps to an otherwise identical test input view.
+        # The model API accepts only whitelisted predictors; verify the actual forecast as well.
+        for arm in ARMS:
+            source_a=dict(data,held_out_outcomes=y)
+            source_b=dict(data,held_out_outcomes=y.flip(0))
+            net=get_network(work,lock,arm,17)
+            persist=tensor_load(work/"persistence.pt",device) if arm=="persistence" else None
+            outputs=[]
+            for view in (source_a,source_b):
+                names,values=feed(view,cohort,arm,1,17,"aligned",state)
+                size=min(4,len(names))
+                X,b,s,last=(u[:size] for u in values)
+                outputs.append(predict_rows(net,X,b,s,thresholds,names[:size],17,4096,
+                                            persistence=persist,last=last))
+            for original,permuted in zip(*outputs):
+                torch.testing.assert_close(original,permuted,rtol=0,atol=0)
+        save(out/"label-permutation-check.json",{"arms":list(ARMS),"status":"passed","rows_per_arm":min(4,len(data["ids"]))})
         contour(work,lock,cohort,data,y,state,out)
         write_rows(out/"table.csv",table); write_rows(out/"per-day.csv",per_day); write_rows(out/"per-seed.csv",per_seed)
         if stress: write_rows(out/"paired-controls.csv",stress)
@@ -320,6 +357,13 @@ def score():
              "joint_events":int((y[torch.tensor([info[n][0]==day for n in data["ids"]],device=device)]>thresholds).all(-1).sum().item())}
              for day in dates})
         save(out/"validation-lock.json",lock)
+        hardware={p.relative_to(work).as_posix():load(p) for p in sorted(work.rglob("*.json"))
+                  if p.name.startswith("hardware") or p.name.endswith(".timing.json")}
+        for p in sorted((RUN/"hardware").glob("*.json")):
+            hardware["stage/"+p.name]=load(p)
+        probe=RUN/"preflight/ada.json"
+        if probe.exists(): hardware["preflight"]=load(probe)
+        save(out/"hardware.json",hardware)
         save(out/"provenance.json",{"cohort_sha256":file_hash(RESULTS/"cohort/frozen.json"),"settings_sha256":file_hash(work/"lock.json"),
                                     "prediction_shards":len(list(jobs())),"output_hashes":{p.name:file_hash(p) for p in sorted(out.glob("*.csv"))}})
     save(RESULTS/"current.json",{"study":work.name})

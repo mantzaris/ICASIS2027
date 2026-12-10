@@ -28,7 +28,7 @@ def records(path):
 def style():
     plt.rcParams.update({"font.family":"DejaVu Sans","font.size":8.5,"axes.labelsize":9,
                          "axes.spines.top":False,"axes.spines.right":False,"pdf.fonttype":42,
-                         "svg.fonttype":"none","axes.labelcolor":NAVY,"text.color":NAVY,
+                         "svg.fonttype":"none","svg.hashsalt":"icasis-portia-valencia-v2","axes.labelcolor":NAVY,"text.color":NAVY,
                          "axes.edgecolor":GRAY,"xtick.color":GRAY,"ytick.color":GRAY})
 
 
@@ -37,6 +37,9 @@ def export(fig,name):
     for ext in ("pdf","svg","png"):
         fig.savefig(FIG/(name+"."+ext),dpi=300,bbox_inches="tight",pad_inches=.06,
                     metadata={"Creator":"ICASIS port acoustics study"} if ext in ("pdf","svg") else {})
+        if ext=="svg":
+            path=FIG/(name+".svg")
+            path.write_text("\n".join(line.rstrip() for line in path.read_text().splitlines())+"\n")
     plt.close(fig)
 
 
@@ -157,3 +160,23 @@ def render_results():
     macros={"GainOne":f'{g["mean"]:.3f}',"GainInt":f"{interaction:.3f}","HeldCount":str(cohort["targets"]["test"]),
             "TestDays":str(len(g["daily"])),"LowGain":f'{g["range"][0]:.3f}',"HighGain":f'{g["range"][1]:.3f}'}
     (gen/"measured.tex").write_text("\n".join(r"\newcommand{\%s}{%s}"%(k,v) for k,v in macros.items())+"\n")
+    result=load(out/"decision.json")
+    effect=g["mean"]
+    claim=(f"At one earlier recording, adding traffic reduced WIS by {effect:.3f} dB."
+           if effect>0 else f"At one earlier recording, adding traffic changed WIS by {-effect:+.3f} dB. "
+           "The directional prediction of a reduction was unsupported on these dates.")
+    text=[claim, f'The lowest observed one-clip WIS belonged to {NAMES[result["best_observed_one_clip_arm"]].lower()}.',
+          f'Against the validation-selected {NAMES[result["validation_comparator"]].lower()}, the comparator-minus-flow WIS was '
+          f'{result["comparator_minus_flow_wis"]:.3f} dB. The corresponding Brier difference was {result["comparator_minus_flow_brier"]:.3f}.',
+          ("The fused flow met all four prespecified conditions for a consistent advantage on these dates."
+           if result["consistent_flow_advantage"] else "The fused flow did not meet all four prespecified conditions for a consistent advantage on these dates."),
+          f'Removing both traffic-adjustment terms changed WIS by {result["unadjusted_minus_adjusted_wis"]:+.3f} dB relative to the full flow.']
+    for key,label in (("outage","Hiding the traffic feed"),("wrong_time","Shifting the traffic panel")):
+        stats=result["paired_controls"].get(key)
+        if stats:
+            text.append(f'{label} changed the one-clip WIS by {stats["wis_change"]:+.3f} dB on {stats["targets"]} matched targets.')
+    (gen/"finding-text.tex").write_text(" ".join(text)+"\n")
+    tracked = [gen/name for name in ("results-table.tex","measured.tex","finding-text.tex")]
+    tracked += [FIG/"main-result.pdf"]
+    save(gen/"receipt.json",{"study":out.name,"cohort_sha256":file_hash(RESULTS/"cohort/frozen.json"),
+         "table_sha256":file_hash(out/"table.csv"),"files":{str(p.relative_to(ROOT)):file_hash(p) for p in tracked}})
