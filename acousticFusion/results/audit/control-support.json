@@ -7,5 +7,7 @@
   "test_blocks": 160,
   "test_targets": 741,
   "unmatched": 8,
+  "wrong_time_changed_any_traffic_row": 722,
+  "wrong_time_changed_target_traffic": 676,
   "wrong_time_targets": 733
 }

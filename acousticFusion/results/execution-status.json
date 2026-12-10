@@ -1,6 +1,6 @@
 {
   "acquisition": "Selective retrieval attempted. DNS resolution for zenodo.org failed. No candidate WAV matched accessible local files.",
-  "checked_utc": "2026-12-10T18:33:53.156710+00:00",
+  "checked_utc": "2026-12-10T18:37:55.310172+00:00",
   "connection": "Thunderbolt eGPU",
   "data_backed_results": "Three verified public manifests, candidate support, control pairing, real timestamp and AIS examples.",
   "device_identified": "NVIDIA RTX 5000 Ada Generation",
@@ -21,20 +21,21 @@
     "frozen_cohort": false,
     "manifest_candidates": 6568,
     "results_available": false,
-    "source_hash": "6f3a6c55e3ddd70cbfe277e283131c6e2cc33a1ba0af02b8ac7b1625415a40e1",
+    "source_hash": "29c25da8b49710b67845c4832a3d119356f904e6cf5c934c3660653b1c2b87ce",
     "verified_wav_files": 0
   },
   "validation": {
     "candidate_and_control_keys": "passed",
     "compiled_modules": "passed",
     "metadata_audit_matches_handoff": true,
-    "repeated_build_sha256": "11aaa1c13d1369929f0cc34414eeb8461f78f14ab843fc4957078b1d69cd52f7",
+    "repeated_build_sha256": "11989e0cd5139b06365af5f24e5c31ff112f78d16f80bf8b26aa139c423cf7d6",
+    "scoped_main_publication": "Passed using an isolated local bare remote; no GitHub publication confirmed.",
     "verified_six_page_paper": {
       "embedded_fonts": 17,
       "has_held_out_results": false,
       "pages": 6,
       "paper": "A4",
-      "sha256": "11aaa1c13d1369929f0cc34414eeb8461f78f14ab843fc4957078b1d69cd52f7",
+      "sha256": "11989e0cd5139b06365af5f24e5c31ff112f78d16f80bf8b26aa139c423cf7d6",
       "template_zip_sha256": "f3f60811f538af721e2f959924f5c6db8eb5dc621f3af7440b2fd76359b812dd"
     },
     "wav_header_format_checks": [

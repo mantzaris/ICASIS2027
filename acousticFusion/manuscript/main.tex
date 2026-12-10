@@ -7,7 +7,8 @@
 \pdfpageheight=\paperheight
 \pagestyle{empty}
 \newif\ifmeasured
-\IfFileExists{generated/measured.tex}{\measuredtrue\input{generated/measured.tex}}{\measuredfalse}
+\IfFileExists{generated/insufficient.tex}{\measuredfalse}{%
+  \IfFileExists{generated/measured.tex}{\measuredtrue\input{generated/measured.tex}}{\measuredfalse}}
 \newcommand{\fs}{\mathrm{FS}}
 \newcommand{\wis}{\mathrm{WIS}}
 \newcommand{\ais}{\mathrm{AIS}}
@@ -21,7 +22,7 @@ When a hydrophone records intermittently, several minutes can separate the last 
 \ifmeasured
 After waveform checks, \HeldCount\ targets remained on \TestDays\ test dates. The equal-date acoustic-only minus fused weighted interval score at one earlier clip was \GainOne~dB.
 \else
-These measurements establish how many paired comparisons the metadata can support. The acoustic outcomes and model comparisons await waveform verification. This feasibility analysis therefore leaves the incremental predictive value of traffic unresolved.
+\IfFileExists{generated/insufficient.tex}{\input{generated/insufficient.tex}}{These measurements establish how many paired comparisons the metadata can support. The acoustic outcomes and model comparisons await waveform verification.} This feasibility analysis therefore leaves the incremental predictive value of traffic unresolved.
 \fi
 \end{abstract}
 \keywords{Underwater acoustics, sensor data fusion, automatic identification system, hydrophones, probabilistic forecasting, maritime noise}
@@ -127,6 +128,8 @@ Traffic can improve a prediction through its contemporaneous association with a 
 \end{table}
 
 The one-clip traffic count or class vector changes between the retained earlier slot and the target for 559 of the 741 candidate targets. Of the 741, 574 have at least two reported vessels. Thus there are many later scenes for which repeating an earlier traffic report would miss an observed change. Whether those changes predict either band is an empirical question. Table~\ref{tab:support} also illustrates why the five dates should be kept visible. The quietest date in terms of sampling contributes 49 targets, compared with 235 on the busiest date.
+
+\input{generated/traffic-control.tex}
 
 For each predicted band we score the median and central 50\%, 80\% and 90\% predictive intervals. Let $I_\alpha$ equal the interval width plus $(2/\alpha)$ times the distance outside the interval, with zero distance inside. The primary metric in relative dB is the weighted interval score,\cite{wis}
 \begin{equation}

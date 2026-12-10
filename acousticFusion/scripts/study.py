@@ -40,7 +40,8 @@ def build_paper():
     folder=ROOT/"manuscript"
     build=folder/"build"
     build.mkdir(exist_ok=True)
-    if (folder/"generated/measured.tex").is_file():
+    empirical = (folder/"generated/measured.tex").is_file() and not (folder/"generated/insufficient.tex").is_file()
+    if empirical:
         _,work=cohort_files()
         out=RESULTS/"studies"/work.name
         receipt=load(folder/"generated/receipt.json")
@@ -63,7 +64,7 @@ def build_paper():
         raise ValueError("Nonembedded font in paper")
     shutil.copyfile(build/"main.pdf",folder/"main.pdf")
     save(RESULTS/"paper-build.json",{"sha256":file_hash(folder/"main.pdf"),"pages":6,"paper":"A4",
-         "embedded_fonts":len(fonts),"has_held_out_results":(folder/"generated/measured.tex").is_file(),
+         "embedded_fonts":len(fonts),"has_held_out_results":empirical,
          "template_zip_sha256":file_hash(folder/"vendor/icasis-latex.zip")})
 
 
@@ -107,23 +108,52 @@ def pipeline(args):
     launcher=ROOT/"plan/on_ada.py"
     script=Path(__file__).resolve()
     environment=dict(os.environ,CUBLAS_WORKSPACE_CONFIG=":4096:8")
+    from fusion.publication import Publisher,paths_for
+    publisher=Publisher() if args.publish else None
+    def milestone(stage,note=None):
+        if publisher:
+            publisher.checkpoint(stage,paths_for(stage),note)
     def run(command):
         subprocess.run([sys.executable,*map(str,command)],cwd=ROOT,check=True,env=environment)
+    milestone("start","Resume from the main branch. Large local caches are excluded.")
     command=[sys.executable,str(launcher),"--check","--receipt",str(RUN/"preflight/ada.json")]
     probe=subprocess.run(command,cwd=ROOT,env=environment,text=True,capture_output=True)
     if probe.returncode:
         reason=(probe.stderr or probe.stdout).strip()
         save(RUN/"preflight/attempt.json",{"result":"failed","returncode":probe.returncode,"message":reason})
+        milestone("preflight-failed",reason)
         raise SystemExit(reason)
     run([launcher,script,"checks"])
     run([script,"audit"])
+    milestone("audit")
     extra=[]
     for attr,flag in (("parts_dir","--parts-dir"),("audio_dir","--audio-dir")):
         value=getattr(args,attr)
         if value: extra += [flag,Path(value).resolve()]
     run([script,"acquire",*extra])
+    milestone("acquire")
     for stage in ("signal-qc","freeze","features","fit","predict","score","reconcile","render","paper"):
         run([launcher,script,stage] if stage in GPU else [script,stage])
+        if stage in ("freeze","fit","predict"):
+            milestone(stage)
+        if stage == "freeze":
+            cohort,_ = cohort_files()
+            training_days = {b["day"] for b in cohort["blocks"] if cohort["partition"][b["day"]]=="train"}
+            marker=ROOT/"manuscript/generated/insufficient.tex"
+            if min(cohort["targets"].values())==0 or len(training_days)<3:
+                totals=cohort["targets"]
+                marker.parent.mkdir(parents=True,exist_ok=True)
+                marker.write_text(
+                    f"Waveform verification retained {totals['train']} training targets on {len(training_days)} training dates, "
+                    f"{totals['validation']} validation targets and {totals['test']} held-out targets. "
+                    "These counts do not support the prespecified date cross-fitting and held-out comparison.\n")
+                run([script,"metadata-figures"])
+                run([script,"paper"])
+                if publisher:
+                    publisher.checkpoint("insufficient-cohort",[marker,ROOT/"manuscript/main.pdf",RESULTS/"paper-build.json"],
+                                         "Delivered waveform attrition and the feasibility manuscript.")
+                return
+            marker.unlink(missing_ok=True)
     study = RESULTS/"studies"/load(RESULTS/"current.json")["study"]
     aggregate = file_hash(study/"table.csv")
     paper = file_hash(ROOT/"manuscript/main.pdf")
@@ -132,6 +162,9 @@ def pipeline(args):
     if aggregate != file_hash(study/"table.csv") or paper != file_hash(ROOT/"manuscript/main.pdf"):
         raise ValueError("Clean score or paper build disagrees with the first build")
     save(study/"clean-rerun.json",{"table_sha256":aggregate,"paper_sha256":paper})
+    milestone("paper","Reconciled against target-level exports and repeated the score and paper builds.")
+    if publisher and publisher.last_push.returncode:
+        raise SystemExit("Study finished locally. GitHub did not receive the final push.")
 
 
 def main():
@@ -140,6 +173,7 @@ def main():
     parser.add_argument("--audio-dir",type=Path,help="Flat directory of original WAVs, verified against the public ZIP directory")
     parser.add_argument("--parts-dir",type=Path,help="Directory containing the seven public ZIP64 parts")
     parser.add_argument("--detail",action="store_true",help="List incomplete (arm,seed,budget,mask,AIS) tuples in status")
+    parser.add_argument("--publish",action="store_true",help="Record compact milestones and push main to the ICASIS2027 origin during all")
     args=parser.parse_args()
     os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG",":4096:8")
     os.environ.setdefault("MPLCONFIGDIR",str(RUN/"mpl-cache"))

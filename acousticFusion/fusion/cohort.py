@@ -110,6 +110,7 @@ def freeze():
     def traffic(name):
         row = memberships[name][0][1]
         return tuple(int(float(row[column])) for column in ("n_vessels", *CLASSES))
+    by_target = {t:b for b in selected for t in b["target_ids"]}
     for block in selected:
         tally = tallies[block["day"]]
         slot = payload["orders"][block["block_start_utc"]]["17"][0]
@@ -119,6 +120,12 @@ def freeze():
             tally["multiple_vessel_targets"] += int(current[0] >= 2)
             tally["count_or_class_changed"] += int(current != earlier)
             tally["eligible_wrong_time_targets"] += int(target in payload["wrong_time_donors"])
+            if target in payload["wrong_time_donors"]:
+                donor = payload["wrong_time_donors"][target]
+                differences = [traffic(a)!=traffic(b) for a,b in
+                               zip(block["context_ids"]+[target],by_target[donor]["context_ids"]+[donor])]
+                tally["wrong_time_changed_target_traffic"] += differences[-1]
+                tally["wrong_time_changed_any_traffic_row"] += any(differences)
     path = RESULTS / "cohort/frozen.json"
     save(path, payload)
     seal(path)

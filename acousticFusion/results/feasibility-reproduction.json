@@ -5,7 +5,8 @@
     "manuscript/figures/*.svg",
     "manuscript/figures/*.png",
     "manuscript/generated/metadata-rows.tex",
-    "results/audit/dates.csv"
+    "results/audit/dates.csv",
+    "manuscript/generated/traffic-control.tex"
   ],
   "mode": "observed metadata, pre-waveform",
   "sha256": {
@@ -16,10 +17,12 @@
     "manuscript/figures/support.png": "2e3418dd63e4d21ee3501dff6eb113a18c6637536658f5faa52e877342243a19",
     "manuscript/figures/support.svg": "d7e95d67d534c6f938eefbbdd657e2b373f50ac3c50bbce1676635e527f04368",
     "manuscript/generated/metadata-rows.tex": "785795b2b7e51246a97f9e86ac9acb1d520741c4eb5f4e498a6c2a793bd4ae99",
-    "manuscript/main.pdf": "11aaa1c13d1369929f0cc34414eeb8461f78f14ab843fc4957078b1d69cd52f7",
+    "manuscript/generated/traffic-control.tex": "c528f67cd719b91318b47441c86bf2f3a251ddfd04ed2aea3854a84b3d0dcdf8",
+    "manuscript/main.pdf": "11989e0cd5139b06365af5f24e5c31ff112f78d16f80bf8b26aa139c423cf7d6",
     "plan/cross_task_blocks.jsonl": "e97b07289001c8b120f99add809a64709d684caa8ba6f36cc6b40a5a65f1ca9b",
     "plan/portia_cross_task_audit.json": "85edee8b07b3f2328d6d5d67e9df8a1f4af2a3f98b1b2400c51cbd4ec7cc1c8a",
-    "results/audit/dates.csv": "c78cda05d8884520ad80f7dc68c4b0290f005ca2515d6c76cb789219bbf84f39",
+    "results/audit/control-support.json": "64539fdeb348211d0d90f36305e3a15bad45091601da0f93d9dd2e3f364ec3fe",
+    "results/audit/dates.csv": "617ff5f5f5c3af942ae22aad618b98e1d9c215b3d20f14617ded5c4f65991bb3",
     "results/audit/example.csv": "7ae5061eeb36f109476cfdb274a51a897615707307b3b5460bfdb7047d798b4e"
   }
 }

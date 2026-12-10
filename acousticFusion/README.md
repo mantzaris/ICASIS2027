@@ -2,6 +2,12 @@
 
 This project tests the incremental value of vessel traffic summaries when only one, two or four earlier hydrophone recordings are available. The numerical target is the joint digital level in the nominal 63 and 125 Hz bands at the time of a withheld three-second recording. The current six-page paper reports the completed manifest study. The status command indicates whether an empirical run has produced measured predictions.
 
+To restore the checkpoint into the requested checkout, run the whole study on the physical GPU, and push compact milestones to GitHub on main, use this command from a network-enabled workstation terminal. The script can also be launched from the original checkout after import.
+
+~~~bash
+bash /home/meow/Documents/Codex/2026-12-10/new-chat-2/ICASIS2027/acousticFusion/scripts/resume_on_workstation.sh
+~~~
+
 ## Workstation run
 
 Use the original project directory and the Thunderbolt-connected NVIDIA RTX 5000 Ada Generation. The CUDA launcher selects the physical GPU by UUID, even when the laptop GPU has the first visible device ordinal. The workstation has a Python environment with PyTorch 2.10.0+cu128, NumPy and Matplotlib at the path below. The paper uses latexmk, BibTeX, Poppler and the included official SPIE class. The source is confined to acousticFusion on main.
