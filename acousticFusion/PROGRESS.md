@@ -77,3 +77,13 @@ Repeated the CUDA score, forecast reconciliation, figure rendering and LaTeX bui
 ## 2026-12-10 | Reproduction from the published files
 
 The clean Git archive of empirical main commit 92b1bffd5e9d113d92990daa4cf8f9e6cbd634a2 contained the forecasts and separate outcomes. It reproduced all eight table rows on the Thunderbolt Ada with maximum absolute discrepancy 4.55e−13. The six-page PDF, TeX results table and twelve vector/raster figure files matched their published hashes byte for byte. The check ran without local WAVs or model checkpoints. Its receipt is portable-rebuild.json in the study results. All scientific and manuscript deliverables are complete.
+
+## 2026-12-10 | Validation reversal and digital-endpoint revision
+
+Used the saved results from study 865a9d51bcc0a7ad0f33 and the models, splits, forecasts and scoring recorded at 22cf8df. Across the two validation dates, subtracting fused WIS from acoustic-only WIS gave +0.047, +0.076 and +0.053 dB at one, two and four clips. On the five held-out dates the corresponding gains were −0.395, −0.312 and −0.214 dB. The one-clip held-out WIS worsened by 10.2%. At 125 Hz the nominal 80% interval narrowed from 20.12 to 14.53 dB and coverage fell from 68.1% to 48.8%.
+
+Independently joined the archived acoustic-only and fused forecasts to the saved observations on the physical Ada. Applied the original date/block/target weights and the frozen primary mask. For all 741 targets in 160 blocks, the one-clip gain was −0.394783 dB. For 393 target waveforms without an endpoint sample in 147 blocks it was −0.270078 dB. For 213 pairs in 76 blocks where neither waveform reached an endpoint it was +0.014779 dB. All three sets span five dates. The near-zero estimate describes a selected subset. The evidence does not identify clipping as the cause of the primary result or establish equivalence.
+
+The abstract on page 1 leads with the reversal and gives the three nested comparisons. On page 5, Table 3A compares partitions at each budget, Table 3B gives subset denominators and gains, and Figure 3A shows validation alongside each held-out date and the held-out mean. Table 4 preserves the date and calendar-run omissions. Page 6 discusses the lower recorded test levels as a possible explanation and what the results imply for an operator deciding whether to use AIS at this receiver.
+
+Reproduced the PDF, tables and updated figure by rerendering the saved results. Verified the official A4 template, six pages including nine references, embedded fonts and a clean typesetting log. Inspected all six final pages and the grayscale main figure. The 38 checked study, acquisition-QC and cohort files matched the frozen commit byte for byte, as did the original training and scoring code.

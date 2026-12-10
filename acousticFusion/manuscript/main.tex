@@ -16,16 +16,16 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-A port hydrophone that records intermittently leaves uncertainty about how loud the water is between readings. We test what a contemporaneous traffic report from the Automatic Identification System (AIS) adds to one, two or four earlier acoustic measurements. The outcomes are the paired 63 and 125~Hz band levels of three-second recordings from Valencia, Spain. We withhold entire dates, thin the earlier acoustic readings in a nested order, and compare eight probabilistic predictors on identical targets. \input{generated/abstract-result.tex}
+\input{generated/abstract-result.tex}
 \end{abstract}
 \keywords{Underwater acoustics, sensor data fusion, automatic identification system, port noise, probabilistic forecasting, hydrophones}
 
 \section{Introduction}
-Consider a monitoring station with one usable acoustic reading in the last ten minutes. A second source of information is the traffic reported by the Automatic Identification System (AIS) at that station. The two sources observe different parts of the scene. The earlier hydrophone reading integrates local sound from every contributor. The traffic report describes the count, classes and proximity of reported vessels at the time of interest. How much does the second observation improve a prediction once the first is available?
+Consider a monitoring station with one usable acoustic reading in the last ten minutes. The hydrophone integrates local sound from every contributor. At the time of interest, the Automatic Identification System (AIS) supplies the count, classes and proximity of reported vessels. How much does the traffic report improve a prediction once the acoustic reading is available?
 
 The association between vessel traffic and received sound is well established. Bassett and colleagues combined a year of AIS and hydrophone measurements to estimate a vessel noise budget in Admiralty Inlet.\cite{bassett} Rogers, Wales and Means combined recent acoustics, traffic observations and environmental information to forecast ambient levels with a large array.\cite{rogers} Rovinelli and colleagues evaluated traffic-based sound fields against recordings from monitoring stations.\cite{rovinelli} Those studies motivate a more specific comparison. For a \emph{particular recorded window}, does access to a time-aligned traffic summary improve the predictive distribution of low-frequency sound? Scoring both forecasts against the same held-out waveform isolates the contribution of access to traffic under a stated acoustic sampling policy.
 
-We make two linked comparisons. First, we remove AIS or earlier audio and refit the same conditional model. We also test a proposed adjustment that carries an earlier acoustic residual forward as the reported traffic mix changes. Second, we compare that generator with persistence, direct quantile prediction, a bivariate Student distribution and conditional diffusion. Generating the two bands together gives a probability that both are elevated. The comparison therefore includes a joint event as well as marginal intervals. Our primary hypothesis is a reduction in the weighted interval score after adding traffic to one earlier recording. Whether that reduction increases as sampling becomes sparser is a separate question.
+We make two linked comparisons. First, we remove AIS or earlier audio and refit the same conditional model. We also test a proposed adjustment that carries an earlier acoustic residual forward as the reported traffic mix changes. Our primary hypothesis is a reduction in weighted interval score after adding AIS to one earlier recording. We also test whether that reduction increases as sampling becomes sparser. Second, we compare the fused generator with persistence, direct quantiles, a bivariate Student distribution and conditional diffusion. To favor the generator over the validation-selected simpler model, we require lower WIS overall and under each date omission, a lower Brier score for the joint high-noise event, and at most five percentage points of additional 80\% coverage error per band.
 
 The population of interest comprises recorded scenes at one receiver, each with at least one AIS-reported vessel. Extending this comparison to arbitrary minutes in the port would require knowing when the recorder was active and how the benchmark sampled its recordings.
 
@@ -77,9 +77,11 @@ Let $\mu(a)$ be a two-band mean from a ridge-regularized additive traffic regres
 \end{equation}
 A missing target row uses the training-weighted mean. The adjustment downweights an earlier scene with a different traffic mix and shifts its measured level by the estimated change in traffic mean. An ablation sets both $D_{it}$ and $\delta_{it}$ to zero while retaining the raw traffic rows.
 
+We fit $\mu$ using spline terms for continuous count and distance, class and missingness indicators, and a ridge penalty of 0.01. We fit the anchor and feature scaling out of fold on three groups of training dates, then refit them on all training dates for validation and test.
+
 \clearpage
 \section{Predictors and paired scoring}
-We fit $\mu$ with spline terms for continuous count and distance, class and missingness indicators, and a ridge penalty of 0.01. We fit the anchor and its feature scaling out of fold on three groups of training dates, then refit them on all training dates for validation and test. A hash of the block key, slot and seed gives a nested order of the four acoustic readings. Budgets take the first one, two or four. The one-clip reading can be older than the most recent available reading. Thus the sampling policy changes both the number and the possible age of the acoustic observations.
+A hash of the block key, slot and seed gives a nested order of the four acoustic readings. Budgets take the first one, two or four. The weighted median age of the latest available audio on held-out dates was \AgeOne~s at one clip and \AgeFour~s at four.
 
 The full flow adds a sampled two-dimensional residual to Eq.~\ref{eq:anchor}. It uses four alternating rational-quadratic coupling layers, eight bins and linear tails, fitted by exact likelihood.\cite{durkan} The audio-only, AIS-only and unadjusted flows are independently fitted with the same conditioner dimensions. For comparison, persistence draws a paired training residual around the latest retained reading. A direct model learns seven ordered quantiles and a joint-event probability. A bivariate Student $t$ models location and log scale with additive predictors and shares a chi-squared draw between bands. A diffusion model learns residual noise on 100 cosine-schedule steps and generates a pair in 20 deterministic DDIM steps.\cite{ddim}
 
@@ -92,44 +94,47 @@ For the median $q_{.5}$ and central 50\%, 80\% and 90\% predictive intervals $[l
        +[l_\alpha-y]_+ +[y-u_\alpha]_+\right\}}{3.5}.
  \label{eq:wis}
 \end{equation}
-We average bands within target, targets within block, blocks within date, and finally dates. Gain $G(k)$ is the audio-only flow's WIS minus the fused flow's WIS at budget $k$. Positive values favor fusion. The Brier score evaluates the probability that both bands exceed their respective day- and block-weighted training 75th percentiles.
+We average bands within target, targets within block, blocks within date, and finally dates. At each budget $k$, AIS gain is $G(k)=\mathrm{WIS}_{\rm acoustic}(k)-\mathrm{WIS}_{\rm fused}(k)$ for the matched flows. Positive values favor fusion. The primary comparison is $G(1)$ on all held-out targets. The Brier score evaluates the probability that both bands exceed their respective day- and block-weighted training 75th percentiles.
 
 \begin{table}[ht]
-\caption{Held-out forecasts for \HeldCount\ targets on \TestDays\ dates. Lower WIS and Brier scores are better. The one-clip gain compares each row with the acoustic-only flow. Coverage is for a central 80\% predictive interval for one window. Coverage and Brier use one clip.}
+\caption{Held-out forecasts for \HeldCount\ targets on \TestDays\ dates. Lower WIS and Brier scores are better. At one clip, $\Delta_{\rm row}$ is acoustic-only WIS minus the row's WIS. The fused-flow row gives $G(1)$. Coverage is for a central 80\% predictive interval for one window. Coverage and Brier use one clip.}
 \label{tab:results}\centering\small\input{generated/results-table.tex}
 \end{table}
 
 \input{generated/model-results.tex}\par
 
-\clearpage
-\section{What changes when traffic or audio is removed?}
-\input{generated/primary-results.tex}\par
-
-\begin{figure}[ht]
-\centering\includegraphics[width=\linewidth]{figures/main-result.pdf}
-\caption{Left, WIS gains from adding AIS on each held-out date and their equal-date mean. The one-minus-four gain contrast is \GainInt~dB. Right, 50\%, 80\% and 95\% joint predictive-mass contours for the same one-clip target and optimization seed. A predeclared hash chose this example. The cross is its subsequent measurement. Dotted lines mark the two training thresholds.}
-\label{fig:main}
-\end{figure}
 \input{generated/control-results.tex}\par
 
-\begin{table}[ht]
-\caption{One-clip AIS gain in dB on each date and after omitting each date or consecutive run. Positive gain favors fusion. Each run's omission appears on its first date. \emph{Both high} counts recordings above both training thresholds.}
-\label{tab:influence}\centering\small\input{generated/daily-results.tex}
+\clearpage
+\section{AIS gain across dates and waveform subsets}
+\input{generated/primary-results.tex}\par
+
+\begin{table}[!ht]
+\caption{AIS gain in dB (acoustic-only WIS minus fused WIS). Positive values favor fusion. Panel B applies nested digital-endpoint restrictions to the one-clip forecasts.}
+\label{tab:gain-comparisons}\centering\small\input{generated/gain-comparisons.tex}
 \end{table}
 
 \input{generated/calibration-results.tex}\par
 
-\clearpage
-\section{Interpretation and reproducibility}
-\input{generated/discussion-result.tex}\par
+\begin{figure}[!ht]
+\centering\includegraphics[width=\linewidth]{figures/main-result.pdf}
+\caption{Left, validation and held-out AIS gains by budget. The held-out one-minus-four gain contrast is \GainInt~dB. Right, 50\%, 80\% and 95\% predictive-mass contours for a preselected one-clip target. The cross marks observed levels and dotted lines the training thresholds.}
+\label{fig:main}
+\end{figure}
+\input{generated/date-results.tex}\par
 
-The five dates fall in three calendar runs. The omission results describe variation across those runs. Additional fitted seeds and conditional draws supply no independent recording days.
+\begin{table}[!ht]
+\caption{One-clip gain in dB per date and after omitting a date or consecutive run. Run omissions appear on the first date of each run. \emph{Both high} counts joint exceedances.}
+\label{tab:influence}\centering\small\input{generated/daily-results.tex}
+\end{table}
+
+\clearpage
+\section{Implications for monitoring at this receiver}
+\input{generated/discussion-result.tex}\par
 
 \input{generated/level-shift.tex}\par
 
-Mistiming an AIS panel worsened the fused prediction, while withholding AIS improved it on the outage subset. Sensitivity to report timing therefore coexisted with poorer held-out accuracy than a model trained on acoustic history alone.
-
-The traffic annotations are retrospective snapshots. The release supplies aggregate class and range summaries and a primary vessel identifier. Other contributors, including vessels outside the annotation area and sources without AIS, can affect a hydrophone reading. The study estimates the total received levels at the receiver, conditional on the recorded panel. A sensor deployment with delayed AIS messages, a different transfer function or continuous coverage would pose a different prediction problem.
+The five held-out dates fall in three calendar runs. Table~\ref{tab:influence} describes variation across them. Mistimed traffic reports also worsened the fused predictions (Section~4). AIS summarizes reported vessels, while the receiver records the total sound from all contributors. A deployment with delayed AIS messages, a different recording chain or continuous coverage would pose a different prediction problem.
 
 \input{generated/computation-results.tex}\par
 

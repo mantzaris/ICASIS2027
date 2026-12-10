@@ -7,7 +7,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 import matplotlib.dates as mdates
-from .storage import RESULTS,ROOT,load,save,file_hash
+from .storage import BUDGETS,RESULTS,ROOT,load,save,file_hash
 from .metadata import write_rows
 from plan.audit_portia_blocks import PRIMARY,read_archives,recording_start
 from .storage import DATA
@@ -163,15 +163,24 @@ def render_results():
     cohort=load(RESULTS/"cohort/frozen.json")
     out=RESULTS/"studies"/load(RESULTS/"current.json")["study"]
     gains=load(out/"gains.json"); field=load(out/"contour.json")
-    fig,(a,b)=plt.subplots(1,2,figsize=(6.5,3.0),layout="constrained")
+    lock = load(out/"validation-lock.json")
+    validation = lock["validation_wis"]
+    validation_gain = {k: audio - fused for k, audio, fused in
+                       zip(BUDGETS, validation["audio_flow"], validation["fused_flow"], strict=True)}
+    fig,(a,b)=plt.subplots(1,2,figsize=(6.5,2.9),layout="constrained")
     for idx,day in enumerate(gains["G1"]["daily"]):
         values=[gains[f"G{k}"]["daily"][day] for k in (1,2,4)]
         a.plot([1,2,4],values,marker=("o","s","^","D","v")[idx%5],lw=.85,ms=3,
-               color=GRAY,alpha=.75,label=day[5:])
-    a.plot([1,2,4],[gains[f"G{k}"]["mean"] for k in (1,2,4)],"o-",color=TEAL,lw=2,label="Equal-date mean")
+               color=GRAY,alpha=.75,label=date.fromisoformat(day).strftime("%b %d"))
+    a.plot(BUDGETS,[gains[f"G{k}"]["mean"] for k in BUDGETS],"o-",color=TEAL,lw=2,label="Held-out mean")
+    a.plot(BUDGETS,[validation_gain[k] for k in BUDGETS],"s--",color=RED,lw=1.5,ms=4,
+           markerfacecolor="white",label="Validation mean")
     a.axhline(0,ls=":",c="black",lw=.8); a.set_xticks([1,2,4]); a.set_xlabel("Earlier recordings available")
     a.set_ylabel("Audio-only WIS minus fused WIS (dB)")
-    a.legend(frameon=False,ncol=2,fontsize=6.8); a.set_title("A   Paired held-out dates",loc="left",fontsize=9)
+    handles, labels = a.get_legend_handles_labels()
+    fig.legend(handles, labels, loc="outside lower center", ncol=7, frameon=False, fontsize=6.8,
+               columnspacing=1.1, handlelength=1.7, handletextpad=.4)
+    a.set_title("A   Gain from adding AIS",loc="left",fontsize=9)
     grid_path = out/field["density_file"]
     if file_hash(grid_path) != field["sha256"]:
         raise ValueError("Contour density file differs from the scored grid")
@@ -201,7 +210,7 @@ def render_results():
     gen=ROOT/"manuscript/generated";gen.mkdir(parents=True,exist_ok=True)
     lines = [r"\setlength{\tabcolsep}{4.4pt}",
              r"\begin{tabular}{@{}lrrrrrrr@{}}\toprule",
-             r" & \multicolumn{3}{c}{WIS (dB)} & $G(1)$ & \multicolumn{2}{c}{80\% coverage (\%)} & Joint \\",
+             r" & \multicolumn{3}{c}{WIS (dB)} & $\Delta_{\rm row}$ & \multicolumn{2}{c}{80\% coverage (\%)} & Joint \\",
              r"\cmidrule(lr){2-4}\cmidrule(lr){6-7}",
              r"Model & 1 clip & 2 clips & 4 clips & (dB) & 63 Hz & 125 Hz & Brier \\ \midrule"]
     for row in table:
@@ -211,10 +220,12 @@ def render_results():
         lines.append(NAMES[row["arm"]]+" & "+" & ".join(scores)+r" \\")
     (gen/"results-table.tex").write_text("\n".join(lines+[r"\bottomrule\end{tabular}"])+"\n")
     g=gains["G1"]; interaction=gains["G1_minus_G4"]["mean"]
+    result=load(out/"decision.json")
+    ages=result["median_latest_audio_age_seconds"]
     macros={"GainOne":f'{g["mean"]:.3f}',"GainInt":f"{interaction:.3f}","HeldCount":str(cohort["targets"]["test"]),
+            "AgeOne":f'{ages["1"]:.0f}',"AgeFour":f'{ages["4"]:.0f}',
             "TestDays":str(len(g["daily"])),"LowGain":f'{g["range"][0]:.3f}',"HighGain":f'{g["range"][1]:.3f}'}
     (gen/"measured.tex").write_text("\n".join(r"\newcommand{\%s}{%s}"%(k,v) for k,v in macros.items())+"\n")
-    result=load(out/"decision.json")
     effect=g["mean"]
     claim=(f"At one earlier recording, adding traffic reduced WIS by {effect:.3f} dB."
            if effect>0 else f"At one earlier recording, adding traffic changed WIS by {-effect:+.3f} dB. "
@@ -231,10 +242,12 @@ def render_results():
             text.append(f'{label} changed the one-clip WIS by {stats["wis_change"]:+.3f} dB on {stats["targets"]} matched targets.')
     (gen/"finding-text.tex").write_text(" ".join(text)+"\n")
     from .paper_text import paper_text
-    paper_text(gen, out, cohort, gains, result, table, NAMES)
+    paper_text(gen, out, cohort, gains, result, table, NAMES, lock, validation_gain)
     tracked = [gen/name for name in ("results-table.tex","measured.tex","finding-text.tex")]
     tracked += [gen/(name+".tex") for name in ("cohort-table","qc-text","abstract-result","primary-results",
-               "control-results","calibration-results","discussion-result","computation-results","daily-results","level-shift","model-results")]
+               "control-results","calibration-results","discussion-result","computation-results","daily-results","date-results","level-shift","model-results","gain-comparisons")]
     tracked += [FIG/(name+".pdf") for name in ("main-result","support-after-qc","example-after-qc","calibration")]
+    tracked += [out/name for name in ("validation-lock.json","gains.json","quality-sensitivity.csv","decision.json",
+                                      "outcome-levels.csv","events.json","waveform-quality.json","hardware.json")]
     save(gen/"receipt.json",{"study":out.name,"cohort_sha256":file_hash(RESULTS/"cohort/frozen.json"),
          "table_sha256":file_hash(out/"table.csv"),"files":{str(p.relative_to(ROOT)):file_hash(p) for p in tracked}})

@@ -1,19 +1,26 @@
 {
-  "abstract_words_from_pdf": 158,
+  "abstract_words_from_pdf": 176,
   "all_pages_visually_reviewed": true,
-  "embedded_fonts": 20,
+  "embedded_fonts": 22,
+  "findings": {
+    "abstract": 1,
+    "date_omissions": "page 5, Table 4",
+    "endpoint_subsets": "page 5, Table 3B",
+    "operator_discussion": 6,
+    "partition_gain": "page 5, Table 3A and Figure 3A"
+  },
   "grayscale_main_comparison_reviewed": true,
   "pages": 6,
-  "paper_sha256": "656fb752fac1b17c0e00faec8f0002185543360f7067525bb2d051025f2e3d2d",
+  "paper_sha256": "dacde6d3e3df5801f9110dd42b47fe584df8ac06aa65d6960315a9c3cc90e021",
   "paper_size": "A4",
   "rasterizer": "pdftoppm -r 110 -png",
   "references": 9,
   "reviewed_page_png_sha256": {
-    "page-1.png": "8b0b348afd8d05fe66bad7009c7eb5cf04504c32f5aa57db3556e0891f78d6d7",
-    "page-2.png": "2d7d1afd9be17ed2296cd62839dc706a72f008f1850a980d92fcba50f342ced9",
-    "page-3.png": "6e96fb8aa65b04de75e1effaeabb5477bb6b5dea25366d19941789ae4cfe9212",
-    "page-4.png": "aa985d888891eff6cec58ef7912248163aad0cd31a9a27a70dd390ef27a7268a",
-    "page-5.png": "211e11d87aa5b8302bc2ef83862fc19b492d840c8e691a8d8ba41cf91ffc2941",
-    "page-6.png": "74984ddffe6c139a30907459549e7bd23ef87588fedfa773fd62196c3659d758"
+    "page-1.png": "b30345db683da3585a5623e5c36daab750d5370072f9031529ed96e0dbbd2469",
+    "page-2.png": "033e4650f8f810cb318080b568ebb730fc3a50c05119cb3f387f5cfe2b2c4807",
+    "page-3.png": "5be27dc46c5dc02226c7fea7ab7ac4ce13b466fa927e075920894d2665945b03",
+    "page-4.png": "0c648e1771cc18da3dfc10ac9f064a69ea2b9dceca13bb9e0cd377d9058248c7",
+    "page-5.png": "2e75799d1f58781222f461f3a3bff7eb42f0a00c0c1cb70dee8a10c1ad4bfc42",
+    "page-6.png": "ed924e1ccd1902a338c4931eea27cf7fbbc023ed15fdc9b7948c98db7dae5c08"
   }
 }
