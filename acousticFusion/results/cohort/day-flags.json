@@ -1,0 +1,122 @@
+{
+  "20250516": {
+    "clips_with_rail_sample": 295,
+    "day_level_shift_at_least_6_db": false,
+    "digital_silence": 0,
+    "low_flags": 0,
+    "mad_db": 2.8058705585504207,
+    "median_rms_dbfs": -18.66617857944207
+  },
+  "20250517": {
+    "clips_with_rail_sample": 631,
+    "day_level_shift_at_least_6_db": false,
+    "digital_silence": 0,
+    "low_flags": 0,
+    "mad_db": 2.3897488746908753,
+    "median_rms_dbfs": -15.249379194816443
+  },
+  "20250518": {
+    "clips_with_rail_sample": 638,
+    "day_level_shift_at_least_6_db": false,
+    "digital_silence": 0,
+    "low_flags": 0,
+    "mad_db": 3.074442035929522,
+    "median_rms_dbfs": -18.70995860959026
+  },
+  "20250519": {
+    "clips_with_rail_sample": 705,
+    "day_level_shift_at_least_6_db": false,
+    "digital_silence": 0,
+    "low_flags": 0,
+    "mad_db": 1.6768370029177913,
+    "median_rms_dbfs": -13.278968040013448
+  },
+  "20250520": {
+    "clips_with_rail_sample": 444,
+    "day_level_shift_at_least_6_db": false,
+    "digital_silence": 0,
+    "low_flags": 28,
+    "mad_db": 0.8152668596820032,
+    "median_rms_dbfs": -13.008494675050157
+  },
+  "20250521": {
+    "clips_with_rail_sample": 334,
+    "day_level_shift_at_least_6_db": false,
+    "digital_silence": 0,
+    "low_flags": 0,
+    "mad_db": 1.4762978188955245,
+    "median_rms_dbfs": -16.64922006741363
+  },
+  "20250522": {
+    "clips_with_rail_sample": 603,
+    "day_level_shift_at_least_6_db": false,
+    "digital_silence": 0,
+    "low_flags": 0,
+    "mad_db": 2.0263952597705437,
+    "median_rms_dbfs": -17.2226128422053
+  },
+  "20250523": {
+    "clips_with_rail_sample": 321,
+    "day_level_shift_at_least_6_db": false,
+    "digital_silence": 0,
+    "low_flags": 5,
+    "mad_db": 0.5460261794511929,
+    "median_rms_dbfs": -14.325913061757891
+  },
+  "20250527": {
+    "clips_with_rail_sample": 227,
+    "day_level_shift_at_least_6_db": false,
+    "digital_silence": 0,
+    "low_flags": 41,
+    "mad_db": 1.1833932505208793,
+    "median_rms_dbfs": -14.931975774768746
+  },
+  "20250528": {
+    "clips_with_rail_sample": 580,
+    "day_level_shift_at_least_6_db": false,
+    "digital_silence": 0,
+    "low_flags": 0,
+    "mad_db": 3.1443989197389257,
+    "median_rms_dbfs": -22.77795095121824
+  },
+  "20250529": {
+    "clips_with_rail_sample": 147,
+    "day_level_shift_at_least_6_db": true,
+    "digital_silence": 0,
+    "low_flags": 0,
+    "mad_db": 1.2835432742860533,
+    "median_rms_dbfs": -26.834668942709577
+  },
+  "20250530": {
+    "clips_with_rail_sample": 220,
+    "day_level_shift_at_least_6_db": false,
+    "digital_silence": 0,
+    "low_flags": 0,
+    "mad_db": 4.6218312755920685,
+    "median_rms_dbfs": -21.55255397644009
+  },
+  "20250609": {
+    "clips_with_rail_sample": 117,
+    "day_level_shift_at_least_6_db": true,
+    "digital_silence": 0,
+    "low_flags": 0,
+    "mad_db": 1.005519779652353,
+    "median_rms_dbfs": -24.21885638579091
+  },
+  "20250610": {
+    "clips_with_rail_sample": 115,
+    "day_level_shift_at_least_6_db": true,
+    "digital_silence": 0,
+    "low_flags": 0,
+    "mad_db": 1.8304196112157989,
+    "median_rms_dbfs": -23.381558698643037
+  },
+  "20250612": {
+    "clips_with_rail_sample": 54,
+    "day_level_shift_at_least_6_db": false,
+    "digital_silence": 0,
+    "low_flags": 0,
+    "mad_db": 0.1859410150136629,
+    "median_rms_dbfs": -12.16439279919272
+  }
+}
