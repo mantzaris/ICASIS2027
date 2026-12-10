@@ -32,7 +32,7 @@
 
 Imported the earlier main-only checkpoint after verifying that the incoming files matched all existing paths. The Thunderbolt RTX 5000 Ada passed the launcher's FFT and gradient checks at PCI 00000000:2F:00.0. The CUDA tests returned −23.0103 dB for each in-band 0.1-peak tone and −120 dB for silence. The flow inverse, Jacobian, gradients and WIS checks passed. The full numerical check took 0.53 s with 76,423,168 bytes of peak allocated VRAM. Receipts and the package versions are in results/preflight.
 
-The three manifest archives were in acousticFusion/data. The fresh audit matched the original JSON and block list byte for byte. The official LaTeX ZIP and PDF sample matched the stored copies. A fresh build of the original example produced six US Letter pages; the paper uses the class's documented A4 option. The public PORTIA server accepted a byte-range request for the audio.
+The three manifest archives were in acousticFusion/data. The fresh audit matched the original JSON and block list byte for byte. The official LaTeX ZIP and PDF sample matched the stored copies. A fresh build of the original example produced six US Letter pages. The paper uses the class's documented A4 option. The public PORTIA server accepted a byte-range request for the audio.
 
 ## 2026-12-10 | Waveform retrieval and GPU runner
 
@@ -49,3 +49,7 @@ Fetched the conference template and sample again, checked them against the archi
 ## 2026-12-10 | Pre-fit reporting specification
 
 The paper generator now takes its cohort table, date- and run-omission ranges, alternate acoustic masks, traffic-outage and wrong-time differences, per-band coverage, and timing from saved results. The outcome store is separate from the prediction exports. The empirical text and plots require completed predictions. More than half of the public WAVs have already passed their individual archive checks.
+
+## 2026-12-10 | Portable reproduction path
+
+The clean-export check takes a Git archive of main, removes the generated manuscript material from the export, then rebuilds it using the compact forecasts and observed levels. The full WAV cache and model checkpoints are kept locally. The distributed compiled template example matches the new workstation receipt.
