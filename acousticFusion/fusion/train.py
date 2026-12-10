@@ -1,5 +1,6 @@
 """Training-date cross-fitting, validation selection, resume, and measurement on CUDA."""
 import math
+import time
 from contextlib import nullcontext
 import torch
 from torch.nn import functional as F
@@ -68,10 +69,11 @@ def train_one(work, arm, seed, parameter, train, y, val, yv, full, caches, weigh
     folder.mkdir(parents=True,exist_ok=True)
     torch.cuda.manual_seed(seed)
     network = model(arm,fold_inputs[0].shape[-1],32 if arm=="student" else parameter)
-    optimizer = torch.optim.AdamW(network.parameters(),lr=.001,weight_decay=.0001)
+    optimizer = torch.optim.AdamW(network.parameters(),lr=.001,weight_decay=.0001,fused=True)
     generator = generator_for("optimizer",seed)
     n, stale, first, best = len(y), 0, 0, math.inf
     resume = folder/"last.pt"
+    history = []
     best_state = None
     if verified(resume):
         prior = tensor_load(resume,device)
@@ -80,11 +82,15 @@ def train_one(work, arm, seed, parameter, train, y, val, yv, full, caches, weigh
         generator.set_state(prior["rng"].cpu())
         first, stale, best = prior["epoch"]+1,prior["stale"],prior["best"]
         best_state = prior["best_state"]
+        history = prior["history"]
     steps = math.ceil(3*n/256)
     with measured(folder/"hardware-fit.json",arm+"-fit"):
         for epoch in range(first,80):
             if stale >= 10:
                 break
+            tick = time.monotonic()
+            begin, end = torch.cuda.Event(enable_timing=True), torch.cuda.Event(enable_timing=True)
+            begin.record()
             network.train()
             for step in range(steps):
                 ix = torch.multinomial(weights,256,replacement=True,generator=generator)
@@ -126,8 +132,14 @@ def train_one(work, arm, seed, parameter, train, y, val, yv, full, caches, weigh
                 best_state = {name: value.detach().clone() for name,value in network.state_dict().items()}
             else:
                 stale += 1
-            tensor_save(resume,{"epoch":epoch,"best":best,"stale":stale,"best_state":best_state,
+            end.record()
+            end.synchronize()
+            history.append({"epoch": epoch+1, "wall_seconds": time.monotonic()-tick,
+                            "cuda_ms": begin.elapsed_time(end), "wis_by_budget": scores.tolist(),
+                            "best_wis": best, "epochs_without_improvement": stale})
+            tensor_save(resume,{"epoch":epoch,"best":best,"stale":stale,"best_state":best_state,"history":history,
                                 "model":network.state_dict(),"optimizer":optimizer.state_dict(),"rng":generator.get_state()})
+        save(folder/"epochs.json", history)
         network.load_state_dict(best_state)
         scores = validate(network,val,yv,val_inputs,vweights,full,4096,seed)
         tensor_save(complete,{"model":network.state_dict(),"validation":scores,
@@ -177,11 +189,29 @@ def run_fits():
         network.load_state_dict(checkpoint["model"])
         hi = validate(network,validation,yv,precompute(validation,arm,full),val_weights,full,8192,17)
         mc[arm] = {"wis_4096":checkpoint["validation"].tolist(),"wis_8192":hi.tolist()}
+    pv = precompute(validation, "persistence", full)
+    pmc = {}
+    for draws in (4096, 8192):
+        values = []
+        for j, k in enumerate(BUDGETS):
+            X, anchor, scale, last = [field[j, 0] for field in pv]
+            q, _ = predict_rows(None, X, anchor, scale, full["threshold"], validation["ids"], 17, draws,
+                                persistence=persist, budget=k, last=last)
+            values.append((wis(q, yv).mean(-1)*val_weights).sum().item())
+        pmc[f"wis_{draws}"] = values
+    mc["persistence"] = pmc
     comparator = min(("direct","student"),key=lambda a:selection[a][0].item())
     lock = {"settings":choices,"simpler_comparator":comparator,"validation_wis":{a:v.tolist() for a,v in selection.items()},
-            "validation_mc":mc,"early_stopping_draws":TUNING_DRAWS,"held_out_draws":4096,
+            "validation_mc":mc,
+            "tuning_wis_by_budget":{f"{arm}-{setting}": value.tolist() for (arm,setting),value in scores.items()},
+            "draws":{"generator":"PyTorch CUDA Philox","per_target_seed":"sha256(draw|window_id|optimization_seed)[:15], hex",
+                     "student_chi_seed":"sha256(student-chi|window_id|optimization_seed)[:15], hex"},
+            "training":{"traffic_ridge":0.01,"optimizer":"fused CUDA AdamW","learning_rate":0.001,
+                        "weight_decay":0.0001,"batch":256,"max_epochs":80,"patience":10,
+                        "ais_panel_dropout":0.25,"date_cross_fit":"chronological training date index modulo three"},"early_stopping_draws":TUNING_DRAWS,"held_out_draws":4096,
             "seeds":list(SEEDS),"masks":[17,29,43,71],"thresholds_dbfs":full["threshold"].tolist(),
             "scope":cohort["scope"],"figure_target":cohort["figure_target"],
+            "state_sha256":{name:file_hash(work/name) for name in ("training-state.pt", "persistence.pt")},
             "fit_sha256":{f"{arm}-{s}":file_hash(fit_path(work,arm,s,choices[arm])/"fit.pt")
                             for arm in choices for s in SEEDS}}
     save(work/"lock.json",lock)

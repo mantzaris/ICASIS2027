@@ -13,7 +13,7 @@ from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
-from fusion.storage import CANDIDATES,DATA,RESULTS,RUN,code_hash,file_hash,load,save,seal,verified,selected_ids
+from fusion.storage import CANDIDATES,DATA,RESULTS,RUN,code_hash,file_hash,load,prediction_dir,save,seal,verified,selected_ids
 from fusion.archive import LEDGER,acquire
 from fusion.cohort import cohort_files,freeze
 from fusion.metadata import metadata_report
@@ -42,11 +42,11 @@ def build_paper():
     build.mkdir(exist_ok=True)
     empirical = (folder/"generated/measured.tex").is_file() and not (folder/"generated/insufficient.tex").is_file()
     if empirical:
-        _,work=cohort_files()
-        out=RESULTS/"studies"/work.name
+        study_id=load(RESULTS/"current.json")["study"]
+        out=RESULTS/"studies"/study_id
         receipt=load(folder/"generated/receipt.json")
         table_sha=file_hash(out/"table.csv")
-        if (receipt["study"]!=work.name or receipt["cohort_sha256"]!=file_hash(RESULTS/"cohort/frozen.json")
+        if (receipt["study"]!=study_id or receipt["cohort_sha256"]!=file_hash(RESULTS/"cohort/frozen.json")
                 or receipt["table_sha256"]!=table_sha or load(out/"reconciliation.json")["table_sha256"]!=table_sha
                 or any(file_hash(ROOT/name)!=sha for name,sha in receipt["files"].items())):
             raise ValueError("Regenerate the reconciled table and figures for the current cohort before typesetting.")
@@ -79,7 +79,8 @@ def status(detail=False):
     from fusion.storage import ARMS,BUDGETS,MASKS,SEEDS
     jobs=[(a,s,k,m,c) for a in ARMS for s in ((17,) if a=="persistence" else SEEDS)
           for k in BUDGETS for m in MASKS for c in (("aligned","outage","wrong_time") if m==17 else ("aligned",))]
-    absent=[j for j in jobs if work is None or not verified(work/"predictions"/("-".join(map(str,j))+".pt"))]
+    predictions = prediction_dir(work) if work is not None and verified(work/"lock.json") else None
+    absent=[j for j in jobs if predictions is None or not verified(predictions/("-".join(map(str,j))+".pt"))]
     status.update(expected_prediction_shards=len(jobs),completed_prediction_shards=len(jobs)-len(absent),
                   results_available=work is not None and (RESULTS/"current.json").is_file() and load(RESULTS/"current.json")["study"]==work.name)
     if detail: status["missing_shards"]=absent
@@ -95,8 +96,9 @@ def run_gpu(stage):
     torch.backends.cudnn.allow_tf32=False
     from fusion.measure import signal_qc,features,measured
     from fusion.train import run_fits
-    from fusion.evaluate import predict,score
-    from fusion.sampling import numerical_checks
+    from fusion.forecast import predict
+    from fusion.evaluate import score
+    from fusion.checks import numerical_checks
     from fusion.reconcile import reconcile
     actions={"checks":numerical_checks,"signal-qc":signal_qc,"features":features,"fit":run_fits,
              "predict":predict,"score":score,"reconcile":reconcile}

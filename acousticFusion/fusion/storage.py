@@ -70,6 +70,15 @@ def code_hash():
     return key(*(file_hash(path) for path in files))
 
 
+def source_hash(*names):
+    return key(*(key(name, file_hash(ROOT / name)) for name in sorted(names)))
+
+
+def prediction_dir(work):
+    # Locks include the chosen weights, seeds and exact training thresholds.
+    return work / "predictions" / key(source_hash("fusion/forecast.py"), file_hash(work / "lock.json"))[:20]
+
+
 def seal(path):
     save(Path(str(path) + ".sha256"), {"sha256": file_hash(path)})
 
@@ -83,7 +92,8 @@ def verified(path):
 def tensor_save(path, value):
     import torch
     with temporary_target(path) as temporary:
-        torch.save(value, temporary)
+        with temporary.open("wb") as output:
+            torch.save(value, output)
     seal(path)
 
 

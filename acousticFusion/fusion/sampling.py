@@ -1,4 +1,6 @@
 """Common random numbers for conditional draws, proper scores, and CUDA checks."""
+from functools import lru_cache
+
 import torch
 from plan.fusion_kernels import require_ada
 from .storage import key
@@ -24,83 +26,60 @@ def summarize(draws, threshold):
     return quant, joint
 
 
+@lru_cache(maxsize=6)
+def initial_draws(ids, seed, draws, uniform):
+    """Reuse exactly the same target-specific CUDA draws across conditions and epochs."""
+    device = require_ada()
+    rows = []
+    for name in ids:
+        generator = generator_for("draw", name, seed)
+        if uniform:
+            rows.append(torch.rand(draws, device=device, dtype=torch.float64, generator=generator))
+        else:
+            rows.append(torch.randn((draws, 2), device=device, generator=generator))
+    return torch.stack(rows)
+
+
 @torch.no_grad()
-def predict_rows(network, X, anchor, scale, threshold, ids, seed, draws, chunk=512,
+def predict_rows(network, X, anchor, scale, threshold, ids, seed, draws, chunk=1024,
                  persistence=None, budget=1, last=None):
     if isinstance(network, Direct):
         quant, logit = network(X)
         return (anchor[..., None] + scale[..., None]*quant).double(), logit.sigmoid().double()
+    common = initial_draws(tuple(ids), seed, draws, persistence is not None)
     result_q, result_p = [], []
-    # Bounded row groups allow complete per-target initial noise to be generated once.
-    for start in range(0, len(ids), 8):
-        count = min(8, len(ids)-start)
-        section = slice(start, start+count)
-        generators = [generator_for("draw", name, seed) for name in ids[section]]
+    # Bound intermediate activations while grouping many target-condition pairs on the Ada.
+    rows_per_batch = max(1, 65536 // min(chunk, draws))
+    for start in range(0, len(ids), rows_per_batch):
+        section = slice(start, start+rows_per_batch)
+        base = common[section]
         if persistence is not None:
             residuals, mass = persistence[str(budget)]
-            uniforms = torch.stack([torch.rand(draws, device=X.device, generator=g, dtype=torch.float64)
-                                    for g in generators])
-            samples = last[section,None,:] + residuals[mass.searchsorted(uniforms).clamp_max(len(mass)-1)]
+            samples = last[section, None, :] + residuals[torch.searchsorted(mass, base).clamp_max(len(mass)-1)]
         else:
-            base = torch.stack([torch.randn((draws,2), device=X.device, generator=g) for g in generators])
             if isinstance(network, Student):
                 shape = (2.01 + torch.nn.functional.softplus(network.raw_df)).detach().expand(draws)/2
-                chi = torch.stack([2*torch._standard_gamma(shape, generator=g) for g in generators]).clamp_min(1e-12)
+                chi = torch.stack([2*torch._standard_gamma(shape, generator=generator_for("student-chi", name, seed))
+                                   for name in ids[section]]).clamp_min(1e-12)
             parts = []
             offset, width = 0, chunk
             while offset < draws:
-                cut = slice(offset,min(offset+width,draws))
+                cut = slice(offset, min(offset+width, draws))
                 try:
-                    z = base[:,cut]
-                    cond = X[section,None,:].expand(count,z.shape[1],-1)
-                    if isinstance(network,Student):
-                        residual = network.sample_with_gamma(cond, z, chi[:,cut])
+                    z = base[:, cut]
+                    if isinstance(network, Student):
+                        residual = network.sample_with_gamma(X[section, None, :], z, chi[:, cut])
                     else:
-                        residual = network.sample(cond,z)
-                    parts.append(anchor[section,None,:] + scale[section,None,:]*residual)
+                        residual = network.sample_rows(X[section], z)
+                    parts.append(anchor[section, None, :] + scale[section, None, :]*residual)
                     offset = cut.stop
                 except torch.OutOfMemoryError:
                     if width == 1:
                         raise
                     width = max(1, width//2)
                     torch.cuda.empty_cache()
-            samples = torch.cat(parts,1)
-        q, p = summarize(samples,threshold)
+            samples = torch.cat(parts, 1)
+        q, p = summarize(samples, threshold)
         result_q.append(q)
         result_p.append(p)
     return torch.cat(result_q), torch.cat(result_p)
-
-
-def numerical_checks():
-    from .models import Flow
-    from plan.fusion_kernels import self_test
-    self_test()
-    device = require_ada()
-    gen = generator_for("numerical-checks")
-    flow = Flow(7,32)
-    with torch.no_grad():
-        for layer in flow.layers:
-            layer[-1].weight.normal_(std=.025,generator=gen)
-    context = torch.randn((128,7),device=device,generator=gen)
-    base = torch.randn((128,2),device=device,generator=gen)*2
-    base[:2] = torch.tensor([[-6,6],[5,-5]],device=device)
-    transformed, logdet = flow.transform(base,context)
-    recovered, reverse = flow.transform(transformed,context,True)
-    torch.testing.assert_close(recovered,base,atol=2e-4,rtol=2e-4)
-    torch.testing.assert_close(logdet,-reverse,atol=3e-4,rtol=3e-4)
-    (-flow.log_prob(base,context).mean()).backward()
-    if any(p.grad is None or not p.grad.is_cuda or not p.grad.isfinite().all() for p in flow.parameters()):
-        raise ValueError("Invalid flow gradients")
-    point = torch.ones((2,2,7),device=device)
-    torch.testing.assert_close(wis(point,point[...,0]), torch.zeros((2,2),device=device,dtype=torch.float64))
-    assert (wis(point,point[...,0]+2)>0).all() and (wis(point,point[...,0]-2)>0).all()
-    # Parseval including the one-sided DC/Nyquist correction, for a tapered frame.
-    from plan.fusion_kernels import PortiaBands
-    bands = PortiaBands()
-    t = torch.arange(96000,device=device,dtype=torch.float64)/32000
-    outside = .1*torch.sin(2*torch.pi*500*t)
-    assert (bands(outside[None]) < -110).all()
-    x = torch.randn((32000,),device=device,dtype=torch.float64,generator=gen)
-    frame = (x-x.mean())*bands.window
-    power = torch.fft.rfft(frame).abs().square()
-    torch.testing.assert_close((2*power.sum()-power[0]-power[-1])/len(frame),frame.square().sum())

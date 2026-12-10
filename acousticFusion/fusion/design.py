@@ -26,7 +26,7 @@ def weight_quantiles(values, weights, probabilities):
     ordered, indices = torch.sort(values[finite])
     mass = weights[finite][indices].double().cumsum(0)
     query = torch.as_tensor(probabilities, device=values.device, dtype=torch.float64) * mass[-1]
-    return ordered[mass.searchsorted(query).clamp_max(len(ordered) - 1)]
+    return ordered[torch.searchsorted(mass, query).clamp_max(len(ordered) - 1)]
 
 
 def encode(panel, state):

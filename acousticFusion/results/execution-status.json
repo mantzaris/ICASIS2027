@@ -1,48 +1,10 @@
 {
-  "acquisition": "Selective retrieval attempted. DNS resolution for zenodo.org failed. No candidate WAV matched accessible local files.",
-  "checked_utc": "2026-12-10T18:37:55.310172+00:00",
-  "connection": "Thunderbolt eGPU",
-  "data_backed_results": "Three verified public manifests, candidate support, control pairing, real timestamp and AIS examples.",
-  "device_identified": "NVIDIA RTX 5000 Ada Generation",
-  "gpu_equations": "The supplied launcher stopped before numerical execution.",
-  "hardware_attempt": {
-    "message": "Ada preflight failed: nvidia-smi cannot access the selected Ada. NVIDIA-SMI has failed because it couldn't communicate with the NVIDIA driver. Make sure that the latest NVIDIA driver is installed and running.",
-    "result": "failed",
-    "returncode": 2
-  },
-  "measured_gpu_runtime_seconds": null,
-  "measured_peak_gpu_memory_bytes": null,
-  "nvidia_device_nodes_exposed": false,
-  "remote_publication": "GitHub contents API returned HTTP 403; local git could not resolve github.com. Original checkout was read-only.",
-  "state": {
-    "closed_inventory": false,
-    "completed_prediction_shards": 0,
-    "expected_prediction_shards": 396,
-    "frozen_cohort": false,
-    "manifest_candidates": 6568,
-    "results_available": false,
-    "source_hash": "29c25da8b49710b67845c4832a3d119356f904e6cf5c934c3660653b1c2b87ce",
-    "verified_wav_files": 0
-  },
-  "validation": {
-    "candidate_and_control_keys": "passed",
-    "compiled_modules": "passed",
-    "metadata_audit_matches_handoff": true,
-    "repeated_build_sha256": "11989e0cd5139b06365af5f24e5c31ff112f78d16f80bf8b26aa139c423cf7d6",
-    "scoped_main_publication": "Passed using an isolated local bare remote; no GitHub publication confirmed.",
-    "verified_six_page_paper": {
-      "embedded_fonts": 17,
-      "has_held_out_results": false,
-      "pages": 6,
-      "paper": "A4",
-      "sha256": "11989e0cd5139b06365af5f24e5c31ff112f78d16f80bf8b26aa139c423cf7d6",
-      "template_zip_sha256": "f3f60811f538af721e2f959924f5c6db8eb5dc621f3af7440b2fd76359b812dd"
-    },
-    "wav_header_format_checks": [
-      16,
-      24,
-      32
-    ],
-    "zip64_cross_disk_envelope": "passed"
-  }
+  "manifest_candidates": 6568,
+  "verified_wav_files": 1525,
+  "closed_inventory": false,
+  "frozen_cohort": false,
+  "source_hash": "67861ddc98e666b8ffc70c8a54ad2360495b6c30fa95b72d03bfc649664274a3",
+  "expected_prediction_shards": 396,
+  "completed_prediction_shards": 0,
+  "results_available": false
 }

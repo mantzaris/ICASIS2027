@@ -33,3 +33,9 @@
 Imported the earlier main-only checkpoint after verifying that the incoming files matched all existing paths. The Thunderbolt RTX 5000 Ada passed the launcher's FFT and gradient checks at PCI 00000000:2F:00.0. The CUDA tests returned −23.0103 dB for each in-band 0.1-peak tone and −120 dB for silence. The flow inverse, Jacobian, gradients and WIS checks passed. The full numerical check took 0.53 s with 76,423,168 bytes of peak allocated VRAM. Receipts and the package versions are in results/preflight.
 
 The three manifest archives were in acousticFusion/data. The fresh audit matched the original JSON and block list byte for byte. The official LaTeX ZIP and PDF sample matched the stored copies. A fresh build of the original example produced six US Letter pages; the paper uses the class's documented A4 option. The public PORTIA server accepted a byte-range request for the audio.
+
+## 2026-12-10 | Waveform retrieval and GPU runner
+
+The Zenodo split ZIP64 directory contains all 6,568 selected filenames. Its multipart byte-range interface returned native WAVs that passed the central-directory CRC and size checks. Verified files have individual SHA-256 receipts. A May 16 header records four channels, 32-bit PCM, 32 kHz and 96,000 frames. Acquisition resumes from completed files.
+
+Before fitting, the physical Ada passed tests of weighted training quantiles, three-fold date cross-fitting, source masking, all seven optimized arms, empirical persistence, flow inversion, joint sampling and score conventions on artificial tensors. The tests caught and corrected a PyTorch searchsorted API error in the earlier checkpoint. Training records per-epoch validation WIS and time. The forecast export stores lossless per-target results by arm and separate observed levels for table reconstruction.

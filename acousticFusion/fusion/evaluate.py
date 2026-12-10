@@ -1,121 +1,19 @@
-"""Locked prediction, a separate outcome join, and paired day-level diagnostics."""
+"""Join locked forecasts to separately measured outcomes and compute paired date-level scores."""
 import csv
-import gzip
+import lzma
+from contextlib import ExitStack, contextmanager
 import itertools
-import json
-from pathlib import Path
 import torch
 from plan.fusion_kernels import require_ada
 from .cohort import cohort_files
-from .design import design, grouped_weights, weight_quantiles
+from .design import grouped_weights, weight_quantiles
 from .measure import measured
 from .metadata import write_rows
-from .models import model
 from .sampling import predict_rows, wis
-from .storage import ARMS,BUDGETS,MASKS,SEEDS,RESULTS,RUN,file_hash,load,save,seal,tensor_load,tensor_save,verified
-from .train import fit_path, inputs
-
-
-def jobs():
-    for arm in ARMS:
-        for seed in ((17,) if arm=="persistence" else SEEDS):
-            for budget in BUDGETS:
-                for mask in MASKS:
-                    yield arm,seed,budget,mask,"aligned"
-                for condition in ("outage","wrong_time"):
-                    yield arm,seed,budget,17,condition
-
-
-def pred_file(work, job):
-    return work/"predictions"/("-".join(map(str,job))+".pt")
-
-
-def get_network(work, lock, arm, seed):
-    if arm=="persistence":
-        return None
-    setting = lock["settings"][arm]
-    path = fit_path(work,arm,seed,setting)/"fit.pt"
-    if file_hash(path) != lock["fit_sha256"][f"{arm}-{seed}"]:
-        raise ValueError("Model differs from its validation lock")
-    state = tensor_load(path,require_ada())
-    net = model(arm,state["inputs"],32 if arm=="student" else setting)
-    net.load_state_dict(state["model"])
-    return net.eval()
-
-
-def feed(data, cohort, arm, budget, mask, condition, state):
-    device = require_ada()
-    names = data["ids"]
-    donor_map = cohort["wrong_time_donors"]
-    rows = [i for i,name in enumerate(names) if condition!="wrong_time" or name in donor_map]
-    ix = torch.tensor(rows,device=device,dtype=torch.long)
-    lookup = {name:i for i,name in enumerate(names)}
-    donors = (torch.tensor([lookup[donor_map[names[i]]] for i in rows],device=device,dtype=torch.long)
-              if condition=="wrong_time" else ix)
-    outages = set(cohort["outage_blocks"])
-    hidden = torch.tensor([condition=="outage" and data["blocks"][i] in outages for i in rows],
-                          device=device,dtype=torch.bool)
-    if not rows:
-        return [], None
-    return [names[i] for i in rows], design(data,ix,torch.full_like(ix,budget),MASKS.index(mask),hidden,arm,state,donors)
-
-
-@torch.no_grad()
-def predict():
-    device = require_ada()
-    cohort,work = cohort_files()
-    if not verified(work/"lock.json"):
-        raise ValueError("Validation settings have not been locked")
-    lock = load(work/"lock.json")
-    data = inputs(work,"test")  # This entry point never opens the held-out label file.
-    state = tensor_load(work/"training-state.pt",device)
-    persistence = tensor_load(work/"persistence.pt",device)
-    for (arm,seed), group in itertools.groupby(jobs(),lambda j:j[:2]):
-        net = get_network(work,lock,arm,seed)
-        for job in group:
-            _,_,k,mask,condition = job
-            path = pred_file(work,job)
-            if verified(path):
-                continue
-            ids,fields = feed(data,cohort,arm,k,mask,condition,state)
-            # AIS-only has no acoustic budget or slot-mask dependence.
-            equivalent = (arm,seed,1,17,condition)
-            if arm=="ais_flow" and job!=equivalent and verified(pred_file(work,equivalent)):
-                prior = tensor_load(pred_file(work,equivalent),device)
-                if prior["ids"]!=ids:
-                    raise ValueError("AIS-only target set changed")
-                tensor_save(path,dict(prior,job=list(job),reused_from=list(equivalent)))
-                continue
-            if not ids:
-                tensor_save(path,{"job":list(job),"ids":[],"quantiles":torch.empty((0,2,7),device=device),
-                                  "p":torch.empty(0,device=device)})
-                continue
-            X,anchor,scale,last = fields
-            with measured(path.with_suffix(".timing.json"),"-".join(map(str,job))):
-                q,p = predict_rows(net,X,anchor,scale,state["threshold"],ids,seed,4096,
-                           persistence=persistence if arm=="persistence" else None,budget=k,last=last)
-                if not q.isfinite().all() or not p.isfinite().all() or (q[...,1:]<q[...,:-1]).any():
-                    raise ValueError("Invalid quantiles or probabilities")
-                tensor_save(path,{"job":list(job),"ids":ids,"quantiles":q,"p":p})
-    # Affected inputs can be perturbed; suppressed inputs must have no effect.
-    for arm,source in (("audio_flow","panels"),("ais_flow","levels")):
-        _,original = feed(data,cohort,arm,1,17,"aligned",state)
-        changed = dict(data)
-        changed[source] = data[source].flip(0)
-        _,altered = feed(changed,cohort,arm,1,17,"aligned",state)
-        for lhs,rhs in zip(original[:3],altered[:3]):
-            torch.testing.assert_close(lhs,rhs,rtol=0,atol=0)
-    ncheck = min(4,len(data["ids"]))
-    net = get_network(work,lock,"fused_flow",17)
-    ids,fields = feed(data,cohort,"fused_flow",1,17,"aligned",state)
-    test_args = (net,*(f[:ncheck] for f in fields[:3]),state["threshold"],ids[:ncheck],17,4096)
-    qa,pa = predict_rows(*test_args,chunk=256)
-    qb,pb = predict_rows(*test_args,chunk=1024)
-    torch.testing.assert_close(qa,qb,atol=2e-4,rtol=1e-5)
-    torch.testing.assert_close(pa,pb,atol=1/4096,rtol=0)
-    save(work/"prediction-checks.json",{"source_removal_invariance":"passed","chunk_size_check":"passed",
-         "prediction_inputs":"No held-out label field or file is read by predict().",
-         "lock_sha256":file_hash(work/"lock.json")})
+from .storage import (ARMS, BUDGETS, MASKS, SEEDS, RESULTS, RUN, file_hash, load, prediction_dir, save,
+                      temporary_target, tensor_load, verified)
+from .train import inputs
+from .forecast import feed, get_network, jobs, pred_file
 
 
 def target_scores(q,p,y,threshold):
@@ -173,7 +71,7 @@ def contour(work,lock,cohort,data,observed,state,output):
                 integral=density.sum()*cell_area
                 order=torch.sort(density,descending=True).values
                 cumulative=order.cumsum(0)*cell_area
-                indices=cumulative.searchsorted(torch.tensor([.95,.8,.5],device=device,dtype=torch.float64))
+                indices=torch.searchsorted(cumulative, torch.tensor([.95,.8,.5],device=device,dtype=torch.float64))
                 levels.append(order[indices.clamp_max(len(order)-1)])
                 densities.append(density.reshape(res,res))
                 masses.append(integral)
@@ -189,11 +87,27 @@ def contour(work,lock,cohort,data,observed,state,output):
         raise ValueError(f"Contour integration failed for {target}; mass {m.tolist()}")
 
 
+@contextmanager
+def forecast_writers(folder):
+    """Keep lossless, portable per-target outputs for the entire experimental matrix."""
+    folder.mkdir(parents=True, exist_ok=True)
+    columns = ["target", "day", "block", "arm", "seed", "budget", "mask", "ais_condition", "p_joint"]
+    columns += [f"q{level}_{band}" for band in (63, 125) for level in (5, 10, 25, 50, 75, 90, 95)]
+    with ExitStack() as stack:
+        writers = {}
+        for arm in ARMS:
+            tmp = stack.enter_context(temporary_target(folder / (arm+".csv.xz")))
+            stream = stack.enter_context(lzma.open(tmp, "wt", newline="", preset=2))
+            writers[arm] = csv.writer(stream, lineterminator="\n")
+            writers[arm].writerow(columns)
+        yield writers
+
+
 @torch.no_grad()
 def score():
     device=require_ada()
     cohort,work=cohort_files()
-    if any(not verified(pred_file(work,j)) for j in jobs()) or not (work/"prediction-checks.json").is_file():
+    if any(not verified(pred_file(work,j)) for j in jobs()) or not (prediction_dir(work)/"checks.json").is_file():
         raise ValueError("The locked test prediction matrix is incomplete")
     out=RESULTS/"studies"/work.name
     out.mkdir(parents=True,exist_ok=True)
@@ -203,10 +117,12 @@ def score():
     lock=load(work/"lock.json")
     info={n:(day,b,i) for i,(n,day,b) in enumerate(zip(data["ids"],data["days"],data["blocks"]))}
     aligned, per_day, per_seed, stress, cal, reliability = {},[],[],[],[],[]
-    target_export=work/"prediction-tables"
-    target_export.mkdir(parents=True,exist_ok=True)
+    observations = [{"target": n, "day": info[n][0], "block": info[n][1],
+                     "level63_dbfs": values[0], "level125_dbfs": values[1]}
+                    for n, values in zip(data["ids"], y.tolist())]
+    write_rows(out/"observations.csv", observations)
     hidden=set(cohort["outage_blocks"])
-    with measured(out/"scoring-hardware.json","score"):
+    with measured(out/"scoring-hardware.json","score"), forecast_writers(out/"forecasts") as writers:
         for arm,k,mask,condition in itertools.product(ARMS,BUDGETS,MASKS,("aligned","outage","wrong_time")):
             if mask!=17 and condition!="aligned":
                 continue
@@ -230,13 +146,8 @@ def score():
                                  **dict(zip(METRICS,v.tolist()))} for day,v in daily_mean(scores,ids,info).items())
                 if mask==17 and condition=="aligned" and k==1:
                     samples.append((q,p))
-                # Small auditable local shards; raw draw arrays stay outside git.
-                with gzip.open(target_export/("-".join(map(str,job))+".csv.gz"),"wt",newline="") as stream:
-                    writer=csv.writer(stream)
-                    writer.writerow(["target","day","block","arm","seed","budget","mask","ais_condition","p_joint"]+
-                                    [f"q{level}_{band}" for band in ("63","125") for level in (5,10,25,50,75,90,95)])
-                    for name,prob,quant in zip(ids,p.tolist(),q.flatten(1).tolist()):
-                        writer.writerow([name,*info[name][:2],*job,prob,*quant])
+                for name, prob, quant in zip(ids, p.tolist(), q.flatten(1).tolist()):
+                    writers[arm].writerow([name, *info[name][:2], *job, prob, *quant])
             if not ids:
                 continue
             averaged=torch.stack(matrices).mean(0)
@@ -287,6 +198,15 @@ def score():
             table.append({"arm":arm,**{f"wis{k}":means(arm,k)[0].item() for k in BUDGETS},
                           "gain1":(means("audio_flow",1)[0]-summary[0]).item(),
                           **dict(zip(METRICS[1:],summary[1:].tolist()))})
+        sensitivities = []
+        for k, mask in itertools.product(BUDGETS, MASKS):
+            fused = aligned["fused_flow", k, mask][2]
+            for other in ("audio_flow", "ais_flow", "unadjusted_flow", "direct", "student", "diffusion", "persistence"):
+                ref = aligned[other, k, mask][2]
+                delta = torch.stack([ref[d]-fused[d] for d in sorted(fused)])
+                sensitivities.append({"budget": k, "mask": mask, "comparator": other, "dates": len(fused),
+                                      **dict(zip(METRICS, delta.mean(0).tolist()))})
+        write_rows(out/"source-contrasts.csv", sensitivities)
         gains={}
         for k in BUDGETS:
             ref=aligned["audio_flow",k,17][2]
@@ -366,4 +286,6 @@ def score():
         save(out/"hardware.json",hardware)
         save(out/"provenance.json",{"cohort_sha256":file_hash(RESULTS/"cohort/frozen.json"),"settings_sha256":file_hash(work/"lock.json"),
                                     "prediction_shards":len(list(jobs())),"output_hashes":{p.name:file_hash(p) for p in sorted(out.glob("*.csv"))}})
+    save(out/"export-checksums.json", {str(p.relative_to(out)):file_hash(p) for p in
+         [out/"observations.csv", *sorted((out/"forecasts").glob("*.csv.xz"))]})
     save(RESULTS/"current.json",{"study":work.name})

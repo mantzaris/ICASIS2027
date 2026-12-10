@@ -142,8 +142,8 @@ def signal_qc():
         for row, flag in zip(rows, low.tolist()):
             row["low_relative_to_daily_floor"] = flag
         daily[day] = {"median_rms_dbfs": median.item(),"mad_db": mad.item(),"low_flags": int(low.sum().item()),
-                      "clips_with_rail_sample": sum(r["clipped_samples"] > 0 for r in rows),
-                      "digital_silence": sum(r["silent"] for r in rows)}
+                      "clips_with_rail_sample": int(torch.tensor([r["clipped_samples"] for r in rows], device=device).gt(0).sum().item()),
+                      "digital_silence": int(torch.tensor([r["silent"] for r in rows], device=device).sum().item())}
     if daily:
         medians = torch.tensor([r["median_rms_dbfs"] for r in daily.values()], device=device)
         for row,flag in zip(daily.values(),((medians-medians.median()).abs()>=6).tolist()):

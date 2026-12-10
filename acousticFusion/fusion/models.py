@@ -14,7 +14,7 @@ def mlp(inputs, width, outputs):
                          nn.Linear(width, width, device=device), nn.SiLU(), nn.Linear(width, outputs, device=device))
 
 
-def spline(x, raw, inverse, bins=8, bound=5.):
+def spline(x, raw, inverse, bins=8, bound=5., *, jacobian=True):
     """Monotone rational quadratic with unit boundary derivatives and identity tails."""
     width_raw, height_raw, deriv_raw = raw.split((bins, bins, bins-1), dim=-1)
     def edges(logits):
@@ -46,6 +46,8 @@ def spline(x, raw, inverse, bins=8, bound=5.):
         blend = fraction*(1-fraction)
         changed = y0 + h*(slope*fraction.square() + d0*blend)/(slope + curved*blend)
     blend = fraction*(1-fraction)
+    if not jacobian:
+        return torch.where(inside, changed, x), None
     deriv = slope.square()*(d1*fraction.square()+2*slope*blend+d0*(1-fraction).square())/(slope+curved*blend).square()
     logdet = deriv.clamp_min(1e-30).log()
     return torch.where(inside, changed, x), torch.where(inside, -logdet if inverse else logdet, 0.)
@@ -77,6 +79,19 @@ class Flow(nn.Module):
 
     def sample(self, context, base):
         return self.transform(base, context)[0]
+
+    def sample_rows(self, context, base):
+        """Share each row's linear conditioning term across its independent draws."""
+        value = base
+        for j, layer in enumerate(self.layers):
+            keep = j % 2
+            steady = value[..., keep]
+            fixed = F.linear(context, layer[0].weight[:, :-1], layer[0].bias)
+            hidden = fixed[:, None, :] + steady[..., None] * layer[0].weight[:, -1]
+            params = layer[4](layer[3](layer[2](layer[1](hidden))))
+            result, _ = spline(value[..., 1-keep], params, False, jacobian=False)
+            value = torch.stack((steady, result) if keep == 0 else (result, steady), -1)
+        return value
 
 
 class Direct(nn.Module):
@@ -153,6 +168,24 @@ class Diffusion(nn.Module):
             if i+1 < len(self.steps):
                 next_alpha = self.alpha[self.steps[i+1]]
                 x = next_alpha.sqrt()*denoised+(1-next_alpha).sqrt()*noise
+        return denoised
+
+    def sample_rows(self, context, base):
+        """Evaluate the same DDIM recursion with shared row and timestep projections."""
+        first = self.net[0]
+        fixed = F.linear(context, first.weight[:, 18:], first.bias)
+        steps = torch.as_tensor(self.steps, device=base.device)
+        angles = steps[:, None] * self.freq
+        time_terms = F.linear(torch.cat((angles.sin(), angles.cos()), -1), first.weight[:, 2:18])
+        alpha = self.alpha[steps]
+        sqrt_alpha, sqrt_noise = alpha.sqrt(), (1-alpha).sqrt()
+        x = base
+        for i in range(len(self.steps)):
+            hidden = F.linear(x, first.weight[:, :2]) + (fixed + time_terms[i])[:, None, :]
+            noise = self.net[4](self.net[3](self.net[2](self.net[1](hidden))))
+            denoised = (x - sqrt_noise[i]*noise)/sqrt_alpha[i]
+            if i+1 < len(self.steps):
+                x = sqrt_alpha[i+1]*denoised + sqrt_noise[i+1]*noise
         return denoised
 
 

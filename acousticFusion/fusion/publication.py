@@ -45,18 +45,9 @@ def paths_for(stage):
     if stage=="audit":
         return list((RESULTS/"audit").glob("*"))+list((ROOT/"manuscript/generated").glob("metadata-*.tex"))+[ROOT/"manuscript/generated/traffic-control.tex"]
     if stage=="acquire":
-        index=RUN/"acquisition/inventory.json"
-        public=RESULTS/"source-inventory.json"
-        records=load(index)
-        save(public,{"release":"10.5281/zenodo.21409381","records":len(records),
-                     "verified":sum(r["status"]=="verified_bytes" for r in records.values()),"inventory_sha256":file_hash(index)})
-        return [public]
+        return [RESULTS/"source-inventory.json"]
     if stage=="freeze":
-        from .cohort import qc_dir
-        dest=RESULTS/"cohort"
-        for source in ("hardware.json","day-flags.json"):
-            (dest/source).write_bytes((qc_dir()/source).read_bytes())
-        return list(dest.glob("*"))
+        return list((RESULTS/"cohort").glob("*"))
     if stage=="fit":
         _,work=cohort_files()
         dest=RESULTS/"studies"/work.name
@@ -67,6 +58,6 @@ def paths_for(stage):
         _,work=cohort_files()
         study=RESULTS/"studies"/work.name
         return ([RESULTS/"current.json",RESULTS/"paper-build.json",ROOT/"manuscript/main.tex",ROOT/"manuscript/main.pdf"]
-                +list(study.glob("*"))+list((ROOT/"manuscript/generated").glob("*"))+
+                +list(study.rglob("*"))+list((ROOT/"manuscript/generated").glob("*"))+
                 list((ROOT/"manuscript/figures").glob("*")))
     return []

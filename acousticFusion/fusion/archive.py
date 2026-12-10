@@ -1,16 +1,13 @@
 """Retrieve specific PORTIA v2 ZIP64 members from Zenodo or verified local split parts."""
 import io
-import re
 import struct
-import time
-import urllib.error
-import urllib.request
 import zipfile
 import zlib
-from email.utils import parsedate_to_datetime
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from pathlib import Path
 
-from .storage import DATA, RUN, digest, file_hash, load, save, save_bytes, selected_ids, seal, verified
+from .http_ranges import RangeClient, UnsupportedRanges
+from .storage import DATA, RESULTS, RUN, digest, file_hash, load, save, save_bytes, selected_ids, seal, verified
 
 BASE = "https://zenodo.org/records/21409381/files/"
 PART_MD5 = ("b03598764afd9268a65956e8e084e49e", "d9f271a438ea0d23520539c0d976e565",
@@ -25,7 +22,7 @@ LEDGER = RUN / "acquisition"
 class Parts:
     def __init__(self, directory=None):
         self.directory = directory
-        self.next_request = 0
+        self.http = RangeClient()
         if directory:
             self.sizes = []
             for name, checksum in zip(PART_NAMES, PART_MD5):
@@ -37,33 +34,9 @@ class Parts:
             self.sizes = [self.request(disk, 0, 1)[1] for disk in range(len(PART_NAMES))]
 
     def request(self, disk, offset, length):
-        stop = offset + length - 1
-        headers = {"Range": f"bytes={offset}-{stop}", "Accept-Encoding": "identity",
-                   "User-Agent": "ICASIS-port-acoustics/1.0 (public research)"}
-        request = urllib.request.Request(BASE + PART_NAMES[disk] + "?download=1", headers=headers)
-        for attempt in range(5):
-            time.sleep(max(0, self.next_request - time.monotonic()))
-            self.next_request = time.monotonic() + 0.8
-            try:
-                with urllib.request.urlopen(request, timeout=90) as response:
-                    match = re.fullmatch(r"bytes (\d+)-(\d+)/(\d+)", response.headers.get("Content-Range", ""))
-                    if response.status != 206 or not match or tuple(map(int, match.groups()[:2])) != (offset, stop):
-                        raise ValueError(f"Exact HTTP range unavailable for {PART_NAMES[disk]}. Use --parts-dir.")
-                    content = response.read(length + 1)
-                    if len(content) != length:
-                        raise OSError("Incomplete range")
-                    return content, int(match[3])
-            except (OSError, urllib.error.HTTPError) as error:
-                if attempt == 4 or getattr(error, "code", 0) in (401, 403, 404):
-                    raise
-                delay = 2 ** attempt
-                retry = getattr(error, "headers", {}).get("Retry-After") if getattr(error, "headers", None) else None
-                if retry:
-                    try:
-                        delay = float(retry)
-                    except ValueError:
-                        delay = max(0, parsedate_to_datetime(retry).timestamp() - time.time())
-                self.next_request = max(self.next_request, time.monotonic() + delay)
+        bodies, total = self.http.fetch(BASE + PART_NAMES[disk] + "?download=1",
+                                        [(offset, offset + length - 1)])
+        return bodies[offset], total
 
     def read(self, disk, offset, length):
         if length < 0 or length > 64 * 2**20 or offset < 0:
@@ -149,12 +122,13 @@ def exact(stream, count):
     return result
 
 
-def extract(parts, entry):
+def extract(parts, entry, payload=None):
     if not 0 < entry["size"] <= 4 * 2**20 or not 0 < entry["packed"] <= 5 * 2**20:
         raise ValueError("Unexpected size of three-second recording")
     disk, offset = entry["disk"], entry["offset"]
     # Read one bounded contiguous range per member, including its small local header.
-    payload = parts.read(disk, offset, entry["packed"] + 1024)
+    if payload is None:
+        payload = parts.read(disk, offset, entry["packed"] + 1024)
     header = struct.unpack_from("<4s5H3I2H", payload)
     if header[0] != b"PK\x03\x04" or header[2] & 1 or header[3] != entry["method"]:
         raise ValueError("Central/local ZIP header mismatch")
@@ -188,40 +162,111 @@ def acquire(args):
         save(index_path, index)
         seal(index_path)
     records = {}
+    pending = []
     for name in names:
         cache = CACHE / name
         record_path = LEDGER / "members" / (name + ".json")
-        if record_path.exists():
-            previous = load(record_path)
-            if previous.get("sha256") and cache.is_file() and file_hash(cache) == previous["sha256"]:
-                records[name] = previous
-                continue
         entry = index.get(name)
         if entry is None:
-            records[name] = {"status": "absent_from_release_directory"}
-        else:
-            local = Path(args.audio_dir) / name if args.audio_dir else cache
-            if local.is_file():
-                content = local.read_bytes()
-                if len(content) != entry["size"] or zlib.crc32(content) != entry["crc"]:
-                    if local == cache:
-                        content = None
-                    else:
-                        raise ValueError(f"Local source differs from the release: {name}")
-            else:
-                content = None
-            if content is None:
-                if parts is None:
-                    parts = Parts(args.parts_dir)
-                content = extract(parts, entry)
-            if len(content) != entry["size"] or zlib.crc32(content) != entry["crc"]:
-                raise ValueError(f"Release size/CRC mismatch: {name}")
-            if not cache.is_file() or file_hash(cache) != digest(content):
-                save_bytes(cache, content)
-            records[name] = {"status": "verified_bytes", "sha256": digest(content),
-                             "bytes": len(content), "crc32": entry["crc"]}
-        save(record_path, records[name])
-    # Never close the inventory on a transient range/network error.
+            row = {"status": "absent_from_release_directory"}
+            save(record_path, row)
+            records[name] = row
+            continue
+        if record_path.exists() and cache.is_file():
+            previous = load(record_path)
+            if (previous.get("crc32") == entry["crc"] and previous.get("bytes") == entry["size"]
+                    and previous.get("sha256") == file_hash(cache)):
+                records[name] = previous
+                continue
+        source = Path(args.audio_dir) / name if args.audio_dir else cache
+        if source.is_file():
+            content = source.read_bytes()
+            if len(content) == entry["size"] and zlib.crc32(content) == entry["crc"]:
+                records[name] = store_member(name, entry, content)
+                continue
+            if source != cache:
+                raise ValueError(f"Local source differs from the release: {name}")
+        pending.append((name, entry))
+    if pending:
+        if parts is None:
+            parts = Parts(args.parts_dir)
+        batches = iter(member_batches(pending, parts.sizes))
+        with ThreadPoolExecutor(max_workers=3 if not args.parts_dir else 1) as pool:
+            futures = set()
+            while True:
+                while len(futures) < 3:
+                    batch = next(batches, None)
+                    if batch is None:
+                        break
+                    futures.add(pool.submit(fetch_batch, parts, batch))
+                if not futures:
+                    break
+                done, futures = wait(futures, return_when=FIRST_COMPLETED)
+                previous_count = len(records)
+                for future in done:
+                    records.update(future.result())
+                if len(records) // 250 != previous_count // 250:
+                    print(f"Verified or accounted for {len(records)}/{len(names)} candidate files", flush=True)
+    if set(records) != set(names):
+        raise ValueError("Acquisition inventory is incomplete")
     save(LEDGER / "inventory.json", records)
     seal(LEDGER / "inventory.json")
+    save(RESULTS / "source-inventory.json", {
+        "release": "10.5281/zenodo.21409381", "records": len(records),
+        "verified": sum(r["status"] == "verified_bytes" for r in records.values()),
+        "inventory_sha256": file_hash(LEDGER/"inventory.json"), "selected_index_sha256": file_hash(index_path),
+        "total_verified_wav_bytes": sum(r.get("bytes", 0) for r in records.values()),
+    })
     return records
+
+
+def store_member(name, entry, content):
+    if len(content) != entry["size"] or zlib.crc32(content) != entry["crc"]:
+        raise ValueError(f"Release size/CRC mismatch: {name}")
+    checksum = digest(content)
+    cache = CACHE / name
+    if not cache.is_file() or file_hash(cache) != checksum:
+        save_bytes(cache, content)
+    row = {"status": "verified_bytes", "sha256": checksum, "bytes": len(content), "crc32": entry["crc"]}
+    save(LEDGER / "members" / (name + ".json"), row)
+    return row
+
+
+def member_batches(pending, sizes):
+    """Keep each HTTP request small and all its disjoint ranges on one archive part."""
+    batch = []
+    last_disk, last_end = None, -1
+    for item in sorted(pending, key=lambda row: (row[1]["disk"], row[1]["offset"])):
+        _, entry = item
+        disk, start = entry["disk"], entry["offset"]
+        end = start + entry["packed"] + 1024
+        crosses_disk = end > sizes[disk]
+        if batch and (len(batch) >= 12 or disk != last_disk or start < last_end or crosses_disk):
+            yield batch
+            batch = []
+        if crosses_disk:
+            yield [item]
+        else:
+            batch.append(item)
+        last_disk, last_end = disk, end
+    if batch:
+        yield batch
+
+
+def fetch_batch(parts, batch):
+    disk = batch[0][1]["disk"]
+    payloads = {}
+    if not parts.directory and len(batch) > 1:
+        spans = [(e["offset"], e["offset"] + e["packed"] + 1023) for _, e in batch]
+        try:
+            payloads, total = parts.http.fetch(BASE + PART_NAMES[disk] + "?download=1", spans)
+            if total != parts.sizes[disk]:
+                raise ValueError("Remote archive part length changed")
+        except UnsupportedRanges:
+            # Some mirrors implement only a single range. Each fallback is paced and validated.
+            payloads = {}
+    result = {}
+    for name, entry in batch:
+        content = extract(parts, entry, payloads.get(entry["offset"]))
+        result[name] = store_member(name, entry, content)
+    return result

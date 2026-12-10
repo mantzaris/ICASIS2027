@@ -1,9 +1,11 @@
 """Freeze eligibility and record linkages without reading target sound levels."""
+import csv
+import lzma
 from collections import Counter, defaultdict
 from pathlib import Path
 
 from plan.audit_portia_blocks import CASE_STUDY_DATES, SECOND, MINUTE, PRIMARY, CLASSES, read_archives, recording_start
-from .storage import CANDIDATES, MASKS, RESULTS, RUN, DATA, candidates, code_hash, file_hash, key, load, save, seal, verified
+from .storage import CANDIDATES, MASKS, RESULTS, RUN, DATA, candidates, source_hash, file_hash, key, load, save, seal, temporary_target, verified
 from .archive import LEDGER
 
 PARTITION = {day: part for part, dates in CASE_STUDY_DATES.items() for day in dates}
@@ -39,7 +41,8 @@ def qc_dir():
     path = LEDGER / "inventory.json"
     if not verified(path):
         raise ValueError("Acquisition inventory is incomplete. Run acquire.")
-    return RUN / "signal-qc" / key(file_hash(path), code_hash())[:20]
+    spec = source_hash("fusion/measure.py", "plan/on_ada.py", "plan/fusion_kernels.py", "fusion/storage.py")
+    return RUN / "signal-qc" / key(file_hash(path), spec)[:20]
 
 
 def cohort_files():
@@ -50,7 +53,11 @@ def cohort_files():
     payload = load(path)
     if not verified(qc) or file_hash(qc) != payload["qc_sha256"]:
         raise ValueError("Waveform QC or analysis code changed. Rerun signal-qc and freeze.")
-    return payload, RUN / "study" / key(file_hash(path), code_hash())[:20]
+    if payload.get("cohort_protocol") != source_hash("fusion/cohort.py", "plan/audit_portia_blocks.py"):
+        raise ValueError("Cohort rules changed. Repeat freeze before fitting.")
+    fit_protocol = source_hash("fusion/models.py", "fusion/design.py", "fusion/measure.py", "fusion/train.py",
+                               "fusion/sampling.py", "fusion/storage.py", "plan/fusion_kernels.py", "plan/on_ada.py")
+    return payload, RUN / "study" / key(file_hash(path), fit_protocol)[:20]
 
 
 def freeze():
@@ -102,7 +109,7 @@ def freeze():
     for name, reason in excluded.items():
         day = name[:4] + "-" + name[4:6] + "-" + name[6:8]
         tallies[day]["excluded_wavs_" + reason] += 1
-    payload = {"counts": tallies, "targets": totals, "scope": level,
+    payload = {"cohort_protocol": source_hash("fusion/cohort.py", "plan/audit_portia_blocks.py"), "counts": tallies, "targets": totals, "scope": level,
                "figure_target": min(test, key=lambda t: key("figure-main", t)) if test else None,
                "qc_sha256": file_hash(qc_path), "candidate_sha256": file_hash(CANDIDATES),
                "partition": PARTITION, "blocks": selected, "excluded": excluded, **schedule(selected)}
@@ -129,4 +136,17 @@ def freeze():
     path = RESULTS / "cohort/frozen.json"
     save(path, payload)
     seal(path)
+    # Publish the small identity/QC ledger; raw sample payloads stay in the local cache.
+    inventory = load(LEDGER/"inventory.json")
+    columns = ("window_id", "bytes", "crc32", "sha256", "channel0_sha256", "status", "exclusion",
+               "bits", "valid_bits", "sample_rate", "channels", "frames", "silent", "clipped_samples",
+               "rms_dbfs", "low_relative_to_daily_floor")
+    with temporary_target(path.parent/"waveforms.csv.xz") as tmp:
+        with lzma.open(tmp, "wt", newline="", preset=2) as stream:
+            writer = csv.DictWriter(stream, fieldnames=columns, extrasaction="ignore", lineterminator="\n")
+            writer.writeheader()
+            for name in sorted(inventory):
+                writer.writerow({**inventory[name], **qc[name], "window_id": name, "exclusion": excluded.get(name,"")})
+    for source in ("hardware.json", "day-flags.json"):
+        save(path.parent/source, load(qc_path.parent/source))
     return payload
