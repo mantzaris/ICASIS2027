@@ -1,0 +1,57 @@
+{
+  "release": "10.5281/zenodo.21409381",
+  "audit_matches_handoff": true,
+  "checksums": {
+    "audit.json": "85edee8b07b3f2328d6d5d67e9df8a1f4af2a3f98b1b2400c51cbd4ec7cc1c8a",
+    "blocks.jsonl": "e97b07289001c8b120f99add809a64709d684caa8ba6f36cc6b40a5a65f1ca9b"
+  },
+  "case_study_before_waveform_qc": {
+    "train": {
+      "fixed_utc_days": [
+        "2025-05-16",
+        "2025-05-17",
+        "2025-05-18",
+        "2025-05-19",
+        "2025-05-20",
+        "2025-05-21",
+        "2025-05-22",
+        "2025-05-23"
+      ],
+      "days_with_five_strict_blocks": 8,
+      "blocks": 463,
+      "unique_context_ids": 1852,
+      "unique_target_ids": 2125,
+      "multi_vessel_targets": 1702,
+      "targets_with_count_or_class_change_vs_seed17_context": 1689
+    },
+    "validation": {
+      "fixed_utc_days": [
+        "2025-05-27",
+        "2025-05-28"
+      ],
+      "days_with_five_strict_blocks": 2,
+      "blocks": 139,
+      "unique_context_ids": 556,
+      "unique_target_ids": 654,
+      "multi_vessel_targets": 543,
+      "targets_with_count_or_class_change_vs_seed17_context": 495
+    },
+    "test": {
+      "fixed_utc_days": [
+        "2025-05-29",
+        "2025-05-30",
+        "2025-06-09",
+        "2025-06-10",
+        "2025-06-12"
+      ],
+      "days_with_five_strict_blocks": 5,
+      "blocks": 160,
+      "unique_context_ids": 640,
+      "unique_target_ids": 741,
+      "multi_vessel_targets": 574,
+      "targets_with_count_or_class_change_vs_seed17_context": 559
+    }
+  },
+  "candidate_audio_files": 6568,
+  "stage": "metadata only"
+}
