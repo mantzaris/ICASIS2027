@@ -1,0 +1,11 @@
+{
+  "example_block_before_qc": "2025-06-10T10:40:00+00:00",
+  "example_id_before_qc": "20250610_104917.872049813.wav",
+  "outage_blocks": 78,
+  "outage_targets": 361,
+  "status": "before_waveform_qc",
+  "test_blocks": 160,
+  "test_targets": 741,
+  "unmatched": 8,
+  "wrong_time_targets": 733
+}

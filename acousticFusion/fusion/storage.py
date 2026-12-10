@@ -23,8 +23,11 @@ def digest(content):
 
 
 def file_hash(path, algorithm="sha256"):
+    result = hashlib.new(algorithm)
     with Path(path).open("rb") as source:
-        return hashlib.file_digest(source, algorithm).hexdigest()
+        for chunk in iter(lambda: source.read(1024 * 1024), b""):
+            result.update(chunk)
+    return result.hexdigest()
 
 
 def key(*values):

@@ -2,8 +2,8 @@
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from plan.audit_portia_blocks import CASE_STUDY_DATES, SECOND, MINUTE, recording_start
-from .storage import CANDIDATES, MASKS, RESULTS, RUN, candidates, code_hash, file_hash, key, load, save, seal, verified
+from plan.audit_portia_blocks import CASE_STUDY_DATES, SECOND, MINUTE, PRIMARY, CLASSES, read_archives, recording_start
+from .storage import CANDIDATES, MASKS, RESULTS, RUN, DATA, candidates, code_hash, file_hash, key, load, save, seal, verified
 from .archive import LEDGER
 
 PARTITION = {day: part for part, dates in CASE_STUDY_DATES.items() for day in dates}
@@ -106,6 +106,19 @@ def freeze():
                "figure_target": min(test, key=lambda t: key("figure-main", t)) if test else None,
                "qc_sha256": file_hash(qc_path), "candidate_sha256": file_hash(CANDIDATES),
                "partition": PARTITION, "blocks": selected, "excluded": excluded, **schedule(selected)}
+    memberships, _ = read_archives(DATA, False, [PRIMARY])
+    def traffic(name):
+        row = memberships[name][0][1]
+        return tuple(int(float(row[column])) for column in ("n_vessels", *CLASSES))
+    for block in selected:
+        tally = tallies[block["day"]]
+        slot = payload["orders"][block["block_start_utc"]]["17"][0]
+        earlier = traffic(block["context_ids"][slot])
+        for target in block["target_ids"]:
+            current = traffic(target)
+            tally["multiple_vessel_targets"] += int(current[0] >= 2)
+            tally["count_or_class_changed"] += int(current != earlier)
+            tally["eligible_wrong_time_targets"] += int(target in payload["wrong_time_donors"])
     path = RESULTS / "cohort/frozen.json"
     save(path, payload)
     seal(path)

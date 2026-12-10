@@ -3,7 +3,7 @@ import hashlib
 import os
 import struct
 import time
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 
 import torch
 from plan.audit_portia_blocks import ARCHIVES, CLASSES, DISTANCES, PRIMARY, read_archives, recording_start
@@ -12,24 +12,37 @@ from plan.on_ada import DEVICE_UUID
 from .archive import CACHE, LEDGER
 from .cohort import PARTITION, cohort_files, qc_dir
 from .storage import DATA, RUN, file_hash, load, save, seal, tensor_save, verified
+_PEAKS = []
 
 
 @contextmanager
 def measured(path, name):
     device = require_ada()
     torch.cuda.synchronize()
+    if _PEAKS:
+        _PEAKS[-1][0] = max(_PEAKS[-1][0], torch.cuda.max_memory_allocated(device))
+        _PEAKS[-1][1] = max(_PEAKS[-1][1], torch.cuda.max_memory_reserved(device))
     torch.cuda.reset_peak_memory_stats(device)
+    nested_peak = [0, 0]
+    _PEAKS.append(nested_peak)
     wall = time.monotonic()
     start, end = torch.cuda.Event(enable_timing=True), torch.cuda.Event(enable_timing=True)
     start.record()
-    yield
+    try:
+        yield
+    finally:
+        _PEAKS.pop()
+        nested_peak[0] = max(nested_peak[0], torch.cuda.max_memory_allocated(device))
+        nested_peak[1] = max(nested_peak[1], torch.cuda.max_memory_reserved(device))
+        if _PEAKS:
+            for i in range(2):
+                _PEAKS[-1][i] = max(_PEAKS[-1][i], nested_peak[i])
     end.record()
     torch.cuda.synchronize()
     save(path, {"stage": name, "gpu": torch.cuda.get_device_name(device), "uuid": DEVICE_UUID,
                 "connection": "Thunderbolt eGPU", "torch": str(torch.__version__), "cuda": torch.version.cuda,
                 "wall_seconds": time.monotonic() - wall, "cuda_ms": start.elapsed_time(end),
-                "peak_allocated_bytes": torch.cuda.max_memory_allocated(device),
-                "peak_reserved_bytes": torch.cuda.max_memory_reserved(device)})
+                "peak_allocated_bytes": nested_peak[0], "peak_reserved_bytes": nested_peak[1]})
 
 
 def wav_content(raw):
@@ -114,6 +127,28 @@ def signal_qc():
             save(path, row)
             seal(path)
             report[name] = row
+    # Descriptive flags only. Biological/physical source and deployed gain are unknown.
+    from collections import defaultdict
+    grouped = defaultdict(list)
+    for name, row in report.items():
+        if row["status"] == "ok":
+            grouped[name[:8]].append(row)
+    daily = {}
+    for day, rows in sorted(grouped.items()):
+        rms = torch.tensor([r["rms_dbfs"] for r in rows], device=device, dtype=torch.float64)
+        median = rms.median()
+        mad = (rms - median).abs().median()
+        low = rms < median - 6 * 1.4826 * mad.clamp_min(.5)
+        for row, flag in zip(rows, low.tolist()):
+            row["low_relative_to_daily_floor"] = flag
+        daily[day] = {"median_rms_dbfs": median.item(),"mad_db": mad.item(),"low_flags": int(low.sum().item()),
+                      "clips_with_rail_sample": sum(r["clipped_samples"] > 0 for r in rows),
+                      "digital_silence": sum(r["silent"] for r in rows)}
+    if daily:
+        medians = torch.tensor([r["median_rms_dbfs"] for r in daily.values()], device=device)
+        for row,flag in zip(daily.values(),((medians-medians.median()).abs()>=6).tolist()):
+            row["day_level_shift_at_least_6_db"] = flag
+    save(folder / "day-flags.json", daily)
     save(folder / "qc.json", report)
     seal(folder / "qc.json")
 
@@ -122,6 +157,7 @@ def features():
     device = require_ada()
     cohort, work = cohort_files()
     bands = PortiaBands()
+    inventory = load(LEDGER / "inventory.json")
     pool, _ = read_archives(DATA, False, [PRIMARY])
     for partition in ("train", "validation", "test"):
         folder = work / "features" / partition
@@ -130,6 +166,7 @@ def features():
         blocks = [b for b in cohort["blocks"] if PARTITION[b["day"]] == partition]
         if not blocks:
             raise ValueError(f"No surviving blocks in {partition}")
+        folder.mkdir(parents=True, exist_ok=True)
         with measured(folder / "hardware.json", "features-" + partition):
             levels = {}
             names = [name for b in blocks for name in b["context_ids"] + b["target_ids"]]
@@ -137,14 +174,17 @@ def features():
                 group = names[start:start + 16]
                 signals = []
                 for name in group:
-                    data, bits, _ = wav_content((CACHE / name).read_bytes())
+                    raw = (CACHE / name).read_bytes()
+                    if hashlib.sha256(raw).hexdigest() != inventory[name]["sha256"]:
+                        raise ValueError(f"Waveform changed after QC: {name}")
+                    data, bits, _ = wav_content(raw)
                     signals.append(channel_zero(data, bits, device))
                 with torch.profiler.profile(activities=[torch.profiler.ProfilerActivity.CPU,
-                        torch.profiler.ProfilerActivity.CUDA]) if start == 0 else __import__("contextlib").nullcontext() as trace:
+                        torch.profiler.ProfilerActivity.CUDA]) if start == 0 else nullcontext() as trace:
                     outcome = bands(torch.stack(signals).double() / 2**31)
                     torch.cuda.synchronize()
                 if start == 0:
-                    trace.export_chrome_trace(str(folder / "feature-trace.json")) if folder.exists() else None
+                    trace.export_chrome_trace(str(folder / "feature-trace.json"))
                 levels.update(zip(group, outcome.unbind()))
             ids, stamps, days, times, panels, histories, labels, ranks = [], [], [], [], [], [], [], []
             for block in blocks:

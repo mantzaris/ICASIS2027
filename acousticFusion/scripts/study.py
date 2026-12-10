@@ -1,0 +1,152 @@
+#!/usr/bin/env python3
+"""PORTIA study entry point; the hardware launcher is mandatory for numerical stages."""
+import argparse
+import contextlib
+import fcntl
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT))
+from fusion.storage import CANDIDATES,DATA,RESULTS,RUN,code_hash,file_hash,load,save,seal,verified,selected_ids
+from fusion.archive import LEDGER,acquire
+from fusion.cohort import cohort_files,freeze
+from fusion.metadata import metadata_report
+
+GPU=("checks","signal-qc","features","fit","predict","score","reconcile")
+ACTIONS=("all","audit","acquire","freeze","metadata-figures","render","paper","status",*GPU)
+
+
+def audit():
+    with tempfile.TemporaryDirectory() as folder:
+        dest=Path(folder)
+        with (dest/"audit.json").open("w") as stdout:
+            subprocess.run([sys.executable,str(ROOT/"plan/audit_portia_blocks.py"),"--archives",str(DATA),
+                            "--selected",str(dest/"blocks.jsonl")],stdout=stdout,check=True)
+        for name,canonical in (("blocks.jsonl",CANDIDATES),("audit.json",ROOT/"plan/portia_cross_task_audit.json")):
+            if file_hash(dest/name)!=file_hash(canonical):
+                raise ValueError(f"Manifest audit differs from predeclared input: {name}")
+            (RESULTS/"audit").mkdir(parents=True,exist_ok=True)
+            shutil.copyfile(dest/name,RESULTS/"audit"/name)
+    metadata_report()
+
+
+def build_paper():
+    folder=ROOT/"manuscript"
+    build=folder/"build"
+    build.mkdir(exist_ok=True)
+    subprocess.run(["latexmk","-gg","-pdf","-interaction=nonstopmode","-halt-on-error",
+                    "-file-line-error","-outdir=build","main.tex"],cwd=folder,check=True,stdout=subprocess.DEVNULL)
+    metadata=subprocess.check_output(["pdfinfo","build/main.pdf"],cwd=folder,text=True)
+    import re
+    log=(build/"main.log").read_text(errors="replace")
+    if not re.search(r"Pages:\s+6\b",metadata) or "(A4)" not in metadata:
+        raise ValueError("The manuscript must be six pages including references on A4.\n"+metadata)
+    if re.search(r"(?:Citation|Reference) .+ undefined|undefined references|Overfull \\[hv]box",log):
+        raise ValueError("Unresolved reference or overfull box in manuscript/build/main.log")
+    fonts=subprocess.check_output(["pdffonts","build/main.pdf"],cwd=folder,text=True).splitlines()[2:]
+    if not fonts or any(line.split()[-5]!="yes" for line in fonts):
+        raise ValueError("Nonembedded font in paper")
+    shutil.copyfile(build/"main.pdf",folder/"main.pdf")
+    save(RESULTS/"paper-build.json",{"sha256":file_hash(folder/"main.pdf"),"pages":6,"paper":"A4",
+         "embedded_fonts":len(fonts),"has_held_out_results":(folder/"generated/measured.tex").is_file(),
+         "template_zip_sha256":file_hash(folder/"vendor/icasis-latex.zip")})
+
+
+def status(detail=False):
+    status={"manifest_candidates":len(selected_ids()),"verified_wav_files":sum(load(p)["status"]=="verified_bytes" for p in (LEDGER/"members").glob("*.wav.json")),
+            "closed_inventory":verified(LEDGER/"inventory.json"),"frozen_cohort":verified(RESULTS/"cohort/frozen.json"),
+            "source_hash":code_hash()}
+    try:
+        cohort,work=cohort_files()
+    except (ValueError,FileNotFoundError):
+        work=None
+    from fusion.storage import ARMS,BUDGETS,MASKS,SEEDS
+    jobs=[(a,s,k,m,c) for a in ARMS for s in ((17,) if a=="persistence" else SEEDS)
+          for k in BUDGETS for m in MASKS for c in (("aligned","outage","wrong_time") if m==17 else ("aligned",))]
+    absent=[j for j in jobs if work is None or not verified(work/"predictions"/("-".join(map(str,j))+".pt"))]
+    status.update(expected_prediction_shards=len(jobs),completed_prediction_shards=len(jobs)-len(absent),
+                  results_available=work is not None and (RESULTS/"current.json").is_file() and load(RESULTS/"current.json")["study"]==work.name)
+    if detail: status["missing_shards"]=absent
+    return status
+
+
+def run_gpu(stage):
+    from plan.fusion_kernels import require_ada
+    device=require_ada()
+    import torch
+    torch.use_deterministic_algorithms(True)
+    torch.backends.cuda.matmul.allow_tf32=False
+    torch.backends.cudnn.allow_tf32=False
+    from fusion.measure import signal_qc,features,measured
+    from fusion.train import run_fits
+    from fusion.evaluate import predict,score
+    from fusion.sampling import numerical_checks
+    from fusion.reconcile import reconcile
+    actions={"checks":numerical_checks,"signal-qc":signal_qc,"features":features,"fit":run_fits,
+             "predict":predict,"score":score,"reconcile":reconcile}
+    with measured(RUN/"hardware"/(stage+".json"),stage):
+        actions[stage]()
+
+
+def pipeline(args):
+    launcher=ROOT/"plan/on_ada.py"
+    script=Path(__file__).resolve()
+    environment=dict(os.environ,CUBLAS_WORKSPACE_CONFIG=":4096:8")
+    def run(command):
+        subprocess.run([sys.executable,*map(str,command)],cwd=ROOT,check=True,env=environment)
+    run([launcher,"--check","--receipt",RUN/"preflight/ada.json"])
+    run([launcher,script,"checks"])
+    run([script,"audit"])
+    extra=[]
+    for attr,flag in (("parts_dir","--parts-dir"),("audio_dir","--audio-dir")):
+        value=getattr(args,attr)
+        if value: extra += [flag,Path(value).resolve()]
+    run([script,"acquire",*extra])
+    for stage in ("signal-qc","freeze","features","fit","predict","score","reconcile","render","paper"):
+        run([launcher,script,stage] if stage in GPU else [script,stage])
+    study = RESULTS/"studies"/load(RESULTS/"current.json")["study"]
+    aggregate = file_hash(study/"table.csv")
+    paper = file_hash(ROOT/"manuscript/main.pdf")
+    for stage in ("score","reconcile","render","paper"):
+        run([launcher,script,stage] if stage in GPU else [script,stage])
+    if aggregate != file_hash(study/"table.csv") or paper != file_hash(ROOT/"manuscript/main.pdf"):
+        raise ValueError("Clean score or paper build disagrees with the first build")
+    save(study/"clean-rerun.json",{"table_sha256":aggregate,"paper_sha256":paper})
+
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("stage",choices=ACTIONS)
+    parser.add_argument("--audio-dir",type=Path,help="Flat directory of original WAVs, verified against the public ZIP directory")
+    parser.add_argument("--parts-dir",type=Path,help="Directory containing the seven public ZIP64 parts")
+    parser.add_argument("--detail",action="store_true",help="List incomplete (arm,seed,budget,mask,AIS) tuples in status")
+    args=parser.parse_args()
+    os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG",":4096:8")
+    os.environ.setdefault("MPLCONFIGDIR",str(RUN/"mpl-cache"))
+    os.environ.setdefault("SOURCE_DATE_EPOCH","1796860800")
+    os.environ.setdefault("FORCE_SOURCE_DATE","1")
+    if args.stage=="all": return pipeline(args)
+    if args.stage=="status":
+        print(json.dumps(status(args.detail),indent=2)); return
+    RUN.mkdir(parents=True,exist_ok=True)
+    with (RUN/"study.lock").open("a") as lock:
+        fcntl.flock(lock,fcntl.LOCK_EX)
+        if args.stage in GPU: run_gpu(args.stage)
+        elif args.stage=="audit": audit()
+        elif args.stage=="acquire": acquire(args)
+        elif args.stage=="freeze": freeze()
+        elif args.stage=="paper": build_paper()
+        else:
+            from fusion.figures import metadata_figures,render_results
+            if args.stage=="metadata-figures": metadata_figures()
+            else: render_results()
+
+
+if __name__=="__main__":
+    main()

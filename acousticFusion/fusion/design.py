@@ -13,7 +13,8 @@ def grouped_weights(days, blocks):
     bi = torch.tensor([block_map[b] for b in blocks], device=device)
     parents = torch.empty(len(block_names), dtype=torch.long, device=device)
     parents[bi] = di
-    return (1. / (len(day_names) * parents.bincount()[di] * bi.bincount()[bi])).double()
+    denominators = len(day_names) * parents.bincount()[di] * bi.bincount()[bi]
+    return denominators.double().reciprocal()
 
 
 def weight_quantiles(values, weights, probabilities):
