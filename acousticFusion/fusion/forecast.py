@@ -8,7 +8,7 @@ from .design import design
 from .measure import measured
 from .models import model
 from .sampling import predict_rows
-from .storage import (ARMS, BUDGETS, MASKS, SEEDS, file_hash, load, prediction_dir, save,
+from .storage import (ARMS, BUDGETS, MASKS, SEEDS, file_hash, load, prediction_dir, save, seal,
                       tensor_load, tensor_save, verified)
 from .train import fit_path, inputs
 
@@ -115,3 +115,4 @@ def predict():
     save(prediction_dir(work)/"checks.json",{"source_removal_invariance":"passed","chunk_size_check":"passed",
          "prediction_inputs":"No held-out label field or file is read by predict().",
          "lock_sha256":file_hash(work/"lock.json")})
+    seal(prediction_dir(work)/"checks.json")

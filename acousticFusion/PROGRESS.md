@@ -39,3 +39,9 @@ The three manifest archives were in acousticFusion/data. The fresh audit matched
 The Zenodo split ZIP64 directory contains all 6,568 selected filenames. Its multipart byte-range interface returned native WAVs that passed the central-directory CRC and size checks. Verified files have individual SHA-256 receipts. A May 16 header records four channels, 32-bit PCM, 32 kHz and 96,000 frames. Acquisition resumes from completed files.
 
 Before fitting, the physical Ada passed tests of weighted training quantiles, three-fold date cross-fitting, source masking, all seven optimized arms, empirical persistence, flow inversion, joint sampling and score conventions on artificial tensors. The tests caught and corrected a PyTorch searchsorted API error in the earlier checkpoint. Training records per-epoch validation WIS and time. The forecast export stores lossless per-target results by arm and separate observed levels for table reconstruction.
+
+## 2026-12-10 | Checkpoint replay and publication checks
+
+Interrupted an artificial diffusion fit after epoch three and resumed from disk on the Ada. The final eight model-state tensors and validation WIS at all three budgets matched the uninterrupted fit bit for bit. The public receipt is in results/preflight/checkpoint-replay.json. CUDA profiling also captured real device kernels. The study now preserves completed stage measurements on resume and publishes a small kernel summary while keeping profiler traces local.
+
+Fetched the conference template and sample again, checked them against the archived originals, compiled the untouched example and reviewed all six example pages. The independently supplied PDF sample has five US Letter pages. The example uses US Letter by default and the class supplies an A4 option. The paper uses A4.

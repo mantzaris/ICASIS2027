@@ -1,0 +1,22 @@
+{
+  "compiled_example": {
+    "all_pages_visually_reviewed": true,
+    "page_size": "612 x 792 pts (letter)",
+    "pages": 6,
+    "sha256": "2d51097e506e4c826b96d9a67f2aa3051c6bf092736c4a66ccbdcf8c658833be"
+  },
+  "example_command": "latexmk -pdf -interaction=nonstopmode -halt-on-error -file-line-error main.tex",
+  "example_source": "Unmodified archived spie-proceedings-style/main.tex",
+  "official_sample": {
+    "page_size": "612 x 792 pts (letter)",
+    "pages": 5,
+    "sha256": "ca2ba48a7853065e11d275094502db6749a9cc4f8cca919907537a7e0796facb"
+  },
+  "official_zip": {
+    "sha256": "f3f60811f538af721e2f959924f5c6db8eb5dc621f3af7440b2fd76359b812dd"
+  },
+  "paper_geometry": "The manuscript uses the official class's a4paper option.",
+  "sample_url": "https://icasis.org/file/ProcSPIETemplate_A4.pdf",
+  "source_page": "https://icasis.org/Sub.html",
+  "zip_url": "https://icasis.org/file/Latex%20template.zip"
+}

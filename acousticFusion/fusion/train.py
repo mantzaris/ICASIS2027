@@ -1,5 +1,6 @@
 """Training-date cross-fitting, validation selection, resume, and measurement on CUDA."""
 import math
+import subprocess
 import time
 from contextlib import nullcontext
 import torch
@@ -10,7 +11,7 @@ from .design import grouped_weights, precompute, prepare_states
 from .measure import measured
 from .models import Q, Direct, Diffusion, Student, model
 from .sampling import generator_for, predict_rows, wis
-from .storage import ARMS, BUDGETS, SEEDS, file_hash, save, seal, tensor_load, tensor_save, verified
+from .storage import ARMS, BUDGETS, ROOT, SEEDS, code_hash, file_hash, save, seal, tensor_load, tensor_save, verified
 
 FLOW_ARMS = ("audio_flow","ais_flow","fused_flow","unadjusted_flow")
 TUNING_DRAWS = 256
@@ -176,11 +177,17 @@ def run_fits():
             fitted.append(train_one(work,arm,seed,chosen,training,y,validation,yv,full,caches,weights,val_weights))
         selection[arm] = torch.stack(fitted).mean(0)
     persist = {}
-    history = precompute(training,"persistence",full)
-    for j,k in enumerate(BUDGETS):
-        mass = weights.cumsum(0)
-        persist[str(k)] = (y-history[3][j,0],mass/mass[-1])
-    tensor_save(work/"persistence.pt",persist)
+    with measured(work/"fits/persistence/hardware-fit.json", "persistence-fit"):
+        with torch.profiler.profile(activities=[torch.profiler.ProfilerActivity.CPU,
+                                                torch.profiler.ProfilerActivity.CUDA]) as profile:
+            history = precompute(training, "persistence", full)
+            mass = weights.cumsum(0)
+            for j,k in enumerate(BUDGETS):
+                persist[str(k)] = (y-history[3][j,0], mass/mass[-1])
+            torch.cuda.synchronize()
+        (work/"fits/persistence").mkdir(parents=True, exist_ok=True)
+        profile.export_chrome_trace(str(work/"fits/persistence/fit-trace.json"))
+        tensor_save(work/"persistence.pt", persist)
     mc = {}
     for arm in ARMS[1:]:
         path = fit_path(work,arm,17,choices[arm])/"fit.pt"
@@ -211,6 +218,8 @@ def run_fits():
                         "ais_panel_dropout":0.25,"date_cross_fit":"chronological training date index modulo three"},"early_stopping_draws":TUNING_DRAWS,"held_out_draws":4096,
             "seeds":list(SEEDS),"masks":[17,29,43,71],"thresholds_dbfs":full["threshold"].tolist(),
             "scope":cohort["scope"],"figure_target":cohort["figure_target"],
+            "training_source_sha256":code_hash(),
+            "training_commit":subprocess.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip(),
             "state_sha256":{name:file_hash(work/name) for name in ("training-state.pt", "persistence.pt")},
             "fit_sha256":{f"{arm}-{s}":file_hash(fit_path(work,arm,s,choices[arm])/"fit.pt")
                             for arm in choices for s in SEEDS}}

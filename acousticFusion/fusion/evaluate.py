@@ -54,8 +54,8 @@ def contour(work,lock,cohort,data,observed,state,output):
         _,fields = feed(data,cohort,arm,1,17,"aligned",state)
         nets.append((get_network(work,lock,arm,17),*[v[loc:loc+1] for v in fields[:3]]))
     with torch.no_grad():
+        res = 257
         for iteration in range(12):
-            res = 257 if iteration<6 else 513
             steps = (hi-lo)/res
             axes = [lo[i]+(torch.arange(res,device=device,dtype=torch.float64)+.5)*steps[i] for i in (0,1)]
             xx,yy = torch.meshgrid(*axes,indexing="xy")
@@ -77,13 +77,21 @@ def contour(work,lock,cohort,data,observed,state,output):
                 masses.append(integral)
             m=torch.stack(masses)
             if (m>=.995).all() and (m<=1.005).all():
+                import numpy as np
+                grid_path = output/"contour-densities.npz"
+                with temporary_target(grid_path) as tmp:
+                    with tmp.open("wb") as stream:
+                        np.savez_compressed(stream, audio_flow=densities[0].cpu().numpy(),
+                                            fused_flow=densities[1].cpu().numpy())
                 save(output/"contour.json",{"id":target,"x":axes[0].tolist(),"y":axes[1].tolist(),"point":point.tolist(),
                       "thresholds":state["threshold"].tolist(),"mass":m.tolist(),"levels":[l.tolist() for l in levels],
-                      "densities":[v.tolist() for v in densities]})
+                      "density_file":grid_path.name,"sha256":file_hash(grid_path),"resolution":res})
                 return
             if (m<.995).any():
                 spread=(hi-lo)*.18
                 lo,hi=lo-spread,hi+spread
+            if (m>1.005).any() or iteration in (2, 5, 8):
+                res=min(2049, 2*res-1)
         raise ValueError(f"Contour integration failed for {target}; mass {m.tolist()}")
 
 
@@ -260,13 +268,13 @@ def score():
             outputs=[]
             for view in (source_a,source_b):
                 names,values=feed(view,cohort,arm,1,17,"aligned",state)
-                size=min(4,len(names))
+                size=len(names)
                 X,b,s,last=(u[:size] for u in values)
                 outputs.append(predict_rows(net,X,b,s,thresholds,names[:size],17,4096,
                                             persistence=persist,last=last))
             for original,permuted in zip(*outputs):
                 torch.testing.assert_close(original,permuted,rtol=0,atol=0)
-        save(out/"label-permutation-check.json",{"arms":list(ARMS),"status":"passed","rows_per_arm":min(4,len(data["ids"]))})
+        save(out/"label-permutation-check.json",{"arms":list(ARMS),"status":"passed","rows_per_arm":len(data["ids"]),"budget":1,"mask":17,"optimization_seed":17})
         contour(work,lock,cohort,data,y,state,out)
         write_rows(out/"table.csv",table); write_rows(out/"per-day.csv",per_day); write_rows(out/"per-seed.csv",per_seed)
         if stress: write_rows(out/"paired-controls.csv",stress)

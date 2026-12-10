@@ -92,6 +92,68 @@ def metadata_figures():
     example(records(RESULTS/"audit/example.csv"),"example-candidate")
 
 
+def calibration_figure(calibration, reliability):
+    from matplotlib.ticker import PercentFormatter
+
+    fig = plt.figure(figsize=(7.4, 5.65), layout="constrained")
+    grid = fig.add_gridspec(3, 3, height_ratios=(1.7, 1.4, .72))
+    top = [fig.add_subplot(grid[0, col]) for col in range(3)]
+    bottom = [fig.add_subplot(grid[1, col]) for col in range(3)]
+    strip = fig.add_subplot(grid[2, :])
+    methods = (("audio_flow", NAVY, "o", "--"), ("fused_flow", TEAL, "s", "-"))
+    count_rows = []
+    for arm, color, marker, linestyle in methods:
+        for col, band in enumerate(("63", "125")):
+            rows = sorted((r for r in calibration if r["arm"]==arm and r["band"]==band),
+                          key=lambda r:float(r["nominal"]))
+            nominal = [float(r["nominal"]) for r in rows]
+            for axis, metric in ((top[col], "coverage"), (bottom[col], "width")):
+                axis.plot(nominal, [float(r[metric]) for r in rows], color=color, marker=marker,
+                          linestyle=linestyle, ms=4, lw=1.3)
+                axis.set_xticks([.5,.8,.9], ["50","80","90"])
+                axis.set_xlim(.46,.94)
+                axis.grid(axis="y", alpha=.2)
+        bins = sorted((r for r in reliability if r["arm"]==arm), key=lambda r:int(r["bin"]))
+        populated = [r for r in bins if r["p"]!=""]
+        top[2].scatter([float(r["p"]) for r in populated], [float(r["observed"]) for r in populated],
+                       color=color, marker=marker, s=18)
+        positions = [(int(r["bin"])+(.31 if arm=="audio_flow" else .69))/10 for r in bins]
+        counts = [int(r["count"]) for r in bins]
+        bottom[2].bar(positions, counts, width=.035, color=color)
+        count_rows.append(counts)
+    for col, title in enumerate(("63 Hz interval","125 Hz interval","Joint exceedance")):
+        top[col].set_title(title, loc="left", fontsize=10)
+        top[col].set_ylim(0,1.04)
+        top[col].yaxis.set_major_formatter(PercentFormatter(1,decimals=0))
+        if col<2:
+            top[col].plot([.48,.92],[.48,.92],color=GRAY,ls=":",lw=.9)
+            bottom[col].set_ylim(bottom=0)
+            bottom[col].set_xlabel("Nominal coverage (%)")
+        else:
+            top[col].plot([0,1],[0,1],color=GRAY,ls=":",lw=.9)
+            for axis in (top[col], bottom[col]):
+                axis.set_xlim(0,1)
+                axis.set_xticks([0,.5,1])
+            bottom[col].set_xlabel("Forecast probability")
+            bottom[col].set_title("Forecast counts by bin", loc="left", fontsize=9)
+    top[0].set_ylabel("Observed coverage")
+    top[2].set_ylabel("Event frequency")
+    bottom[0].set_ylabel("Mean width (dB)")
+    strip.axis("off")
+    counts = strip.table(cellText=count_rows, rowLabels=["Audio only","Fused"],
+                         colLabels=[f"{10*i}–{10*(i+1)}" for i in range(10)],
+                         cellLoc="center", bbox=[.13,.01,.87,.81])
+    counts.auto_set_font_size(False)
+    counts.set_fontsize(8)
+    for (row,col), cell in counts.get_celld().items():
+        cell.set_edgecolor("white")
+        cell.set_facecolor("#E8EEF1" if row==0 else "white")
+    strip.set_title("Forecast counts per 10-percentage-point probability bin", fontsize=9, loc="left", pad=0)
+    fig.legend(handles=[Line2D([],[],color=c,linestyle=ls,marker=m,label=NAMES[a])
+                        for a,c,m,ls in methods], loc="outside upper center", ncol=2, frameon=False)
+    export(fig,"calibration")
+
+
 def render_results():
     import numpy as np
     style()
@@ -107,7 +169,12 @@ def render_results():
     a.axhline(0,ls=":",c="black",lw=.8); a.set_xticks([1,2,4]); a.set_xlabel("Earlier recordings available")
     a.set_ylabel("Audio-only WIS minus fused WIS (dB)")
     a.legend(frameon=False,ncol=2,fontsize=6.8); a.set_title("A   Paired held-out dates",loc="left",fontsize=9)
-    for den,lev,color,ls in zip(field["densities"],field["levels"],(NAVY,TEAL),("dashed","solid")):
+    grid_path = out/field["density_file"]
+    if file_hash(grid_path) != field["sha256"]:
+        raise ValueError("Contour density file differs from the scored grid")
+    with np.load(grid_path, allow_pickle=False) as grid:
+        densities = [grid[name] for name in ("audio_flow", "fused_flow")]
+    for den,lev,color,ls in zip(densities,field["levels"],(NAVY,TEAL),("dashed","solid")):
         contours=b.contour(field["x"],field["y"],den,levels=lev,colors=[color],linestyles=ls,linewidths=.9)
         b.clabel(contours,fmt=dict(zip(lev,("95%","80%","50%"))),fontsize=6)
     for j,method in enumerate((b.axvline,b.axhline)): method(field["thresholds"][j],ls=":",color=GRAY,lw=.7)
@@ -126,36 +193,20 @@ def render_results():
          "role":"retained earlier" if n==chosen else "hidden earlier" if n in block["context_ids"] else
                 "selected target" if n==target else "other later"} for n in block["context_ids"]+block["target_ids"]]
     write_rows(out/"example.csv",ex); example(ex,"example-after-qc")
-    fig,axes=plt.subplots(1,3,figsize=(7,2.4),layout="constrained")
-    cal,rel=records(out/"calibration.csv"),records(out/"reliability.csv")
-    for arm,color,marker in (("audio_flow",NAVY,"o"),("fused_flow",TEAL,"s")):
-        for axis,band in zip(axes[:2],("63","125")):
-            entries=[v for v in cal if v["arm"]==arm and v["band"]==band]
-            x=[float(v["nominal"]) for v in entries]; obs=[float(v["coverage"]) for v in entries]
-            axis.plot(x,obs,color=color,marker=marker,ms=3,label=NAMES[arm])
-            for v,xx,yy in zip(entries,x,obs):
-                axis.annotate(f'{float(v["width"]):.1f}',(xx,yy),xytext=(0,5 if arm=="audio_flow" else -9),
-                              textcoords="offset points",fontsize=6,color=color)
-            axis.set_title(band+" Hz",fontsize=9)
-        bins=[v for v in rel if v["arm"]==arm and v["p"]!=""]
-        for v in bins:
-            x,y=float(v["p"]),float(v["observed"])
-            axes[2].scatter(x,y,color=color,marker=marker,s=12)
-            axes[2].annotate(v["count"],(x,y),xytext=(0,4 if arm=="audio_flow" else -8),
-                             textcoords="offset points",fontsize=5,color=color)
-    for axis in axes:
-        axis.plot([0,1],[0,1],":",color=GRAY,lw=.7);axis.set(xlim=(0,1.02),ylim=(0,1.05))
-    axes[0].set_ylabel("Observed fraction");axes[0].set_xlabel("Nominal coverage");axes[1].set_xlabel("Nominal coverage")
-    axes[2].set_xlabel("Forecast probability");axes[2].set_title("Joint event",fontsize=9)
-    axes[0].legend(frameon=False,fontsize=6)
-    export(fig,"calibration")
+    calibration_figure(records(out/"calibration.csv"), records(out/"reliability.csv"))
     table=records(out/"table.csv")
     gen=ROOT/"manuscript/generated";gen.mkdir(parents=True,exist_ok=True)
-    lines=[r"\begin{tabular}{lrrrrrrr}\hline",r"Model & WIS$_1$ & WIS$_2$ & WIS$_4$ & $G_1$ & Cov. 63 & Cov. 125 & Brier\\ \hline"]
+    lines = [r"\setlength{\tabcolsep}{4.4pt}",
+             r"\begin{tabular}{@{}lrrrrrrr@{}}\toprule",
+             r" & \multicolumn{3}{c}{WIS (dB)} & $G(1)$ & \multicolumn{2}{c}{80\% coverage (\%)} & Joint \\",
+             r"\cmidrule(lr){2-4}\cmidrule(lr){6-7}",
+             r"Model & 1 clip & 2 clips & 4 clips & (dB) & 63 Hz & 125 Hz & Brier \\ \midrule"]
     for row in table:
-        vals=[row[k] for k in ("wis1","wis2","wis4","gain1","coverage63","coverage125","brier")]
-        lines.append(NAMES[row["arm"]]+" & "+" & ".join(f"{float(v):.3f}" for v in vals)+r" \\")
-    (gen/"results-table.tex").write_text("\n".join(lines+[r"\hline\end{tabular}"])+"\n")
+        scores = [f'{float(row[key]):.3f}' for key in ("wis1","wis2","wis4","gain1")]
+        scores += [f'{100*float(row[key]):.1f}' for key in ("coverage63","coverage125")]
+        scores += [f'{float(row["brier"]):.3f}']
+        lines.append(NAMES[row["arm"]]+" & "+" & ".join(scores)+r" \\")
+    (gen/"results-table.tex").write_text("\n".join(lines+[r"\bottomrule\end{tabular}"])+"\n")
     g=gains["G1"]; interaction=gains["G1_minus_G4"]["mean"]
     macros={"GainOne":f'{g["mean"]:.3f}',"GainInt":f"{interaction:.3f}","HeldCount":str(cohort["targets"]["test"]),
             "TestDays":str(len(g["daily"])),"LowGain":f'{g["range"][0]:.3f}',"HighGain":f'{g["range"][1]:.3f}'}

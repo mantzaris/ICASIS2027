@@ -102,8 +102,14 @@ def run_gpu(stage):
     from fusion.reconcile import reconcile
     actions={"checks":numerical_checks,"signal-qc":signal_qc,"features":features,"fit":run_fits,
              "predict":predict,"score":score,"reconcile":reconcile}
+    from fusion.resume import stage_products, reuse_timing, record_timing
+    path, products = stage_products(stage)
+    if reuse_timing(path, products, stage):
+        print(f"Reused checksum-verified {stage} products and their original hardware timing.", flush=True)
+        return
     with measured(RUN/"hardware"/(stage+".json"),stage):
         actions[stage]()
+    record_timing(stage)
 
 
 def pipeline(args):
@@ -164,6 +170,8 @@ def pipeline(args):
     if aggregate != file_hash(study/"table.csv") or paper != file_hash(ROOT/"manuscript/main.pdf"):
         raise ValueError("Clean score or paper build disagrees with the first build")
     save(study/"clean-rerun.json",{"table_sha256":aggregate,"paper_sha256":paper})
+    from fusion.receipts import collect_receipts
+    collect_receipts()
     milestone("paper","Reconciled against target-level exports and repeated the score and paper builds.")
     if publisher and publisher.last_push.returncode:
         raise SystemExit("Study finished locally. GitHub did not receive the final push.")

@@ -1,0 +1,9 @@
+{
+  "family": "diffusion",
+  "fixture": "artificial observations on the verified Ada",
+  "gpu": "NVIDIA RTX 5000 Ada Generation",
+  "interrupted_after_epoch": 3,
+  "state_tensors_checked": 8,
+  "three_validation_WIS_values": "bitwise",
+  "weight_match": "bitwise"
+}
