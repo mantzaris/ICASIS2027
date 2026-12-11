@@ -12,14 +12,14 @@
     "manuscript/figures/support-after-qc.pdf": "3fb452a322c49ff783d82b2405e8a7d5d23ad081b54d5f882528a17a26aa097d",
     "manuscript/figures/support-after-qc.png": "96dcff9b45091964dc3df01a3e66b0298be36112c5549a16d56df011dc5d992c",
     "manuscript/figures/support-after-qc.svg": "ea3662de5a8c898cadb552ed6746e20714454d580687fcc8014b9f8985caee75",
-    "manuscript/main.pdf": "4949562ecf7fc6a0f1fd1366d8c0c7fc64a8b3702e3ea579c85565afb0a50f1a",
-    "manuscript/main.tex": "3097c32ff4e56f60027ad40678d761ca6f582763cce33e9ef15edcc51bf7993f",
+    "manuscript/main.pdf": "342b49adc0b1490c4335e8fe37665395208fecfe56872c9784306a121b077133",
+    "manuscript/main.tex": "4bf5a4f00476ecb12f1540cf3868acdb937232f1018b0f728f6c8c6f5f332749",
     "results/studies/865a9d51bcc0a7ad0f33/manuscript-data.json": "53d513ae9a584bebcf6076f93c6e41f6c9bae104011f3f8133c9930e79c1f96e"
   },
   "local_training_checkpoints_present": false,
   "raw_wav_cache_present": false,
   "source": "git archive of main, rebuilding the inline data blocks, figures, render receipt and paper PDF",
-  "source_commit": "c75b8efe9764c25b6761276bb252444cf5f955cb",
+  "source_commit": "4dc533ecac948fb6d0d538e59080950e3e5ae129",
   "standalone_latex_inputs": [
     "main.tex",
     "references.bib",
@@ -29,7 +29,7 @@
     "figures/example-after-qc.pdf",
     "figures/main-result.pdf"
   ],
-  "standalone_pdf_sha256": "4949562ecf7fc6a0f1fd1366d8c0c7fc64a8b3702e3ea579c85565afb0a50f1a",
+  "standalone_pdf_sha256": "342b49adc0b1490c4335e8fe37665395208fecfe56872c9784306a121b077133",
   "table_from_per_target_forecasts": {
     "exported_forecast_rows_by_arm": {
       "ais_flow": 39942,

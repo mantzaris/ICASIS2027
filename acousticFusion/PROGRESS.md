@@ -121,3 +121,5 @@ A clean archive of the published manuscript commit c75b8efe9764c25b6761276bb2524
 ## 2026-12-11 | Manuscript title
 
 Set the printed title and PDF metadata to “Does Fusion of Sparse Acoustic Recordings and Vessel Traffic Reports Improve Underwater Noise Estimates?” and inspected the two-line title on page 1. Compared the six A4 pages with the preceding PDF. The only visible change was the title. All nine references resolved, and the repeated manuscript build reproduced the PDF byte for byte.
+
+The seven-file LaTeX source bundle and a clean archive of manuscript commit 4dc533ecac948fb6d0d538e59080950e3e5ae129 each reproduced the reviewed PDF byte for byte.
