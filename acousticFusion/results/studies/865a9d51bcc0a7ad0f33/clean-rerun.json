@@ -1,7 +1,8 @@
 {
   "frozen_study_commit": "22cf8dfaf5cc4e108983a0818e54b1519b9c84ac",
   "gain_comparisons_sha256": "4d5871d3d1a819bf2d8415a529dbb67556493c99ad81c3184582e084ec4b6cb3",
-  "paper_sha256": "dacde6d3e3df5801f9110dd42b47fe584df8ac06aa65d6960315a9c3cc90e021",
+  "paper_sha256": "98321ad92f45db6e61e6b2275dbace3a15a68c63e57ecaf52068e9e7577e711a",
+  "rendered_inputs_checked": 15,
   "repeated_stages": [
     "render",
     "paper"

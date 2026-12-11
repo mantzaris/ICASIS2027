@@ -219,13 +219,8 @@ def render_results():
         scores += [f'{float(row["brier"]):.3f}']
         lines.append(NAMES[row["arm"]]+" & "+" & ".join(scores)+r" \\")
     (gen/"results-table.tex").write_text("\n".join(lines+[r"\bottomrule\end{tabular}"])+"\n")
-    g=gains["G1"]; interaction=gains["G1_minus_G4"]["mean"]
+    g=gains["G1"]
     result=load(out/"decision.json")
-    ages=result["median_latest_audio_age_seconds"]
-    macros={"GainOne":f'{g["mean"]:.3f}',"GainInt":f"{interaction:.3f}","HeldCount":str(cohort["targets"]["test"]),
-            "AgeOne":f'{ages["1"]:.0f}',"AgeFour":f'{ages["4"]:.0f}',
-            "TestDays":str(len(g["daily"])),"LowGain":f'{g["range"][0]:.3f}',"HighGain":f'{g["range"][1]:.3f}'}
-    (gen/"measured.tex").write_text("\n".join(r"\newcommand{\%s}{%s}"%(k,v) for k,v in macros.items())+"\n")
     effect=g["mean"]
     claim=(f"At one earlier recording, adding traffic reduced WIS by {effect:.3f} dB."
            if effect>0 else f"At one earlier recording, adding traffic changed WIS by {-effect:+.3f} dB. "
@@ -242,12 +237,13 @@ def render_results():
             text.append(f'{label} changed the one-clip WIS by {stats["wis_change"]:+.3f} dB on {stats["targets"]} matched targets.')
     (gen/"finding-text.tex").write_text(" ".join(text)+"\n")
     from .paper_text import paper_text
-    paper_text(gen, out, cohort, gains, result, table, NAMES, lock, validation_gain)
+    paper_text(gen, out, cohort, gains, result, table, lock, validation_gain)
     tracked = [gen/name for name in ("results-table.tex","measured.tex","finding-text.tex")]
     tracked += [gen/(name+".tex") for name in ("cohort-table","qc-text","abstract-result","primary-results",
-               "control-results","calibration-results","discussion-result","computation-results","daily-results","date-results","level-shift","model-results","gain-comparisons")]
+               "control-results","calibration-results","discussion-result","waveform-results","daily-results","date-results","level-shift","model-results","gain-comparisons")]
     tracked += [FIG/(name+".pdf") for name in ("main-result","support-after-qc","example-after-qc","calibration")]
     tracked += [out/name for name in ("validation-lock.json","gains.json","quality-sensitivity.csv","decision.json",
-                                      "outcome-levels.csv","events.json","waveform-quality.json","hardware.json")]
+                                      "outcome-levels.csv","events.json","waveform-quality.json")]
+    tracked.append(RESULTS/"audit/audit.json")
     save(gen/"receipt.json",{"study":out.name,"cohort_sha256":file_hash(RESULTS/"cohort/frozen.json"),
          "table_sha256":file_hash(out/"table.csv"),"files":{str(p.relative_to(ROOT)):file_hash(p) for p in tracked}})

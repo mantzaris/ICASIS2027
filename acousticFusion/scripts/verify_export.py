@@ -1,5 +1,6 @@
 """Regenerate the publication tables, figures and paper from a clean main archive."""
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -32,8 +33,10 @@ def main():
         run(sys.executable,"plan/on_ada.py","scripts/study.py","reconcile",cwd=clean)
         run(sys.executable,"scripts/study.py","render",cwd=clean)
         run(sys.executable,"scripts/study.py","paper",cwd=clean)
-        outputs = [Path("manuscript/main.pdf"), Path("manuscript/generated/results-table.tex"),
-                   Path("manuscript/generated/gain-comparisons.tex")]
+        manuscript = Path("manuscript")
+        source = (clean/manuscript/"main.tex").read_text()
+        includes = re.findall(r"\\input\{(generated/[^}]+\.tex)\}", source)
+        outputs = [manuscript/"main.pdf", *(manuscript/name for name in includes)]
         for name in ("main-result","support-after-qc","example-after-qc","calibration"):
             outputs.extend(Path("manuscript/figures")/(name+"."+fmt) for fmt in ("pdf","svg","png"))
         hashes = {str(f):file_hash(clean/f) for f in outputs}

@@ -1,11 +1,16 @@
 """Format already measured outcomes and comparisons for the ICASIS manuscript."""
-from collections import Counter
+from datetime import date
 import csv
 
 from .storage import BUDGETS, RESULTS, load
 
 
-def paper_text(gen, out, cohort, gains, decision, table, names, lock, validation_gain):
+def count_word(number):
+    words = ("zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten")
+    return words[number] if 0 <= number < len(words) else str(number)
+
+
+def paper_text(gen, out, cohort, gains, decision, table, lock, validation_gain):
     """Typeset the locked validation scores and the saved, paired CUDA test comparisons."""
     def write(name, content):
         (gen / (name+".tex")).write_text(content.rstrip()+"\n")
@@ -29,8 +34,7 @@ def paper_text(gen, out, cohort, gains, decision, table, names, lock, validation
     for part, label in (("train","Training"),("validation","Validation"),("test","Held out")):
         days = [d for d in sorted(counts) if parts[d]==part]
         totals = {key:sum(counts[d].get(key,0) for d in days) for key in
-                  ("candidate_blocks","candidate_targets","kept_blocks","kept_targets","multiple_vessel_targets",
-                   "count_or_class_changed","wrong_time_changed_any_traffic_row")}
+                  ("candidate_blocks","candidate_targets","kept_blocks","kept_targets")}
         partition_counts[part] = totals
         cells = [label, dates[part]]+[f"{totals[k]:,}" for k in
                  ("candidate_blocks","candidate_targets","kept_blocks","kept_targets")]
@@ -39,29 +43,20 @@ def paper_text(gen, out, cohort, gains, decision, table, names, lock, validation
     held = partition_counts["test"]
     n = held["kept_targets"]
     D = len(gains["G1"]["daily"])
-    scope = ("The frozen cohort met the prespecified minimum support on each date."
-             if cohort["scope"]=="planned_case_study" else
-             "Post-verification support fell below at least one prespecified floor. We therefore describe the surviving dates.")
-    source = load(RESULTS/"source-inventory.json")
-    excluded = Counter(cohort["excluded"].values())
-    if excluded:
-        attrition = (f"Waveform QC excluded {sum(excluded.values()):,} distinct IDs, including "
-                     f"{excluded['duplicate_channel0']:,} with duplicated channel-zero PCM. "
-                     "A failed earlier recording removed its block. A failed later recording removed that target, "
-                     "and its block had to retain two targets.")
-    else:
-        attrition = ("Every candidate passed the waveform format and length checks, and every channel-zero PCM hash "
-                     "was distinct. All candidate blocks survived.")
     quality = load(out/"waveform-quality.json")
+    verified = quality["verified_clips"]
+    if cohort["excluded"]:
+        checked = (f"We checked {verified:,} recordings and excluded {len(cohort['excluded']):,} "
+                   "after the waveform and duplicate checks.")
+    else:
+        checked = (f"All {verified:,} selected recordings passed the format and duration checks, and no two "
+                   "had identical samples on the hydrophone channel used for the study.")
     write("qc-text",
-          f"We verified {source['verified']:,} native WAVs against the public archive directory by size and CRC, "
-          f"then hashed the files and their full-scale-aligned channel-zero samples. {attrition} {scope} "
-          f"Among the {n:,} held-out targets, {held['multiple_vessel_targets']:,} had two or more reported vessels. "
-          f"The vessel count or class indicators changed from the single retained earlier clip for "
-          f"{held['count_or_class_changed']:,} targets. A clip reached a digital endpoint if any channel-zero "
-          f"sample equaled the minimum or maximum representable amplitude. This occurred in "
-          f"{quality['clips_with_rail_sample']:,} clips ({quality['percent_samples_at_rail']:.2f}\\% of samples). "
-          f"We retained these clips. The silence check flagged {quality['silent_clips']} clips.")
+          f"{checked} We also checked whether any sample reached the smallest or largest digital value "
+          f"the recorder could store. Although {quality['clips_with_rail_sample']:,} clips reached one of "
+          f"these limits at least once, such samples accounted for only {quality['percent_samples_at_rail']:.2f}\\% "
+          "of the total. We kept all of these recordings in the main analysis and later examined how the "
+          "comparison changed when neither the earlier nor the target recording reached a limit.")
 
     primary = gains["G1"]
     pct = abs(decision["percentage_wis_gain_at_one"])
@@ -72,24 +67,19 @@ def paper_text(gen, out, cohort, gains, decision, table, names, lock, validation
     pair_clear = diagnostic["target_and_retained_context_rail_free"]
     validation_effect = "improved" if validation_gain[1] > 0 else "worsened"
     test_effect = "worsened" if primary["mean"] < 0 else "improved"
-    calibration_125 = (
-        f"At 125~Hz, adding AIS narrowed the nominal 80\\% interval from "
-        f"{value('audio_flow','width125'):.2f} to {value('fused_flow','width125'):.2f} dB on average, while coverage fell "
-        f"from {100*value('audio_flow','coverage125'):.1f}\\% to {100*value('fused_flow','coverage125'):.1f}\\%.")
     write("abstract-result",
-          f"With one earlier hydrophone clip at the Port of Valencia, adding vessel traffic reports slightly "
-          f"{validation_effect} the mean prediction score on {validation_days} validation dates. On {D} held-out "
-          f"dates, adding those reports {test_effect} the score by {pct:.1f}\\%. We compared eight methods for predicting "
-          f"the 63 and 125~Hz levels of three-second recordings. Gain is the acoustic-only flow's weighted "
-          f"interval score (WIS) minus the fused flow's WIS, so positive values favor fusion with Automatic "
-          f"Identification System (AIS) reports. The one-clip gain reversed from {db(validation_gain[1],signed=True)} dB "
-          f"on validation to {db(primary['mean'],signed=True)} dB on all {n} held-out targets, the primary comparison. "
-          f"The sign also reversed with two and four clips. {calibration_125} "
-          f"The held-out one-clip gain was {db(target_clear['audio_minus_fused_wis_db'],signed=True)} dB for the "
-          f"{target_clear['targets']} targets whose waveform avoided both digital amplitude limits. It was close to zero "
-          f"({db(pair_clear['audio_minus_fused_wis_db'],signed=True)} dB) for the {pair_clear['targets']} targets "
-          f"where both the earlier and target recordings avoided the limits, spanning {pair_clear['blocks']} blocks "
-          f"across all {pair_clear['dates']} test dates.")
+          "A port hydrophone that records intermittently leaves gaps in the record of underwater noise. "
+          "We ask whether vessel reports from the Automatic Identification System (AIS) help estimate what "
+          "the hydrophone would record during those gaps. Our model combines recent sound readings with the "
+          "traffic report available at the time of interest to generate plausible levels in two low-frequency "
+          "bands. To measure what the report adds, we train a matched model using sound alone and compare both "
+          f"estimates with the same later recording. We tested {count_word(len(rows))} methods at the Port of "
+          "Valencia while varying how many earlier readings were available. With one earlier reading, adding AIS "
+          f"{'helped' if validation_gain[1] > 0 else 'hurt'} slightly on the dates used for tuning but "
+          f"{test_effect} the forecast score by {pct:.1f}\\% across {count_word(D)} held-out dates. The two "
+          "models scored nearly alike among pairs in which neither recording reached a digital amplitude limit. "
+          "Across the full test set, recent sound alone gave the best forecasts at every sampling level, "
+          "providing a practical benchmark for deciding whether traffic reports improve monitoring at this receiver.")
 
     layout = [r"\setlength{\tabcolsep}{3.8pt}", r"\begin{tabular}{@{}rrr@{\hspace{1.8em}}lrrrr@{}}\toprule",
               r"\multicolumn{3}{@{}l}{\textbf{A. Full cohorts}} & "
@@ -104,28 +94,55 @@ def paper_text(gen, out, cohort, gains, decision, table, names, lock, validation
                  label, str(targets), str(blocks), str(days), db(estimate,signed=True)]
         layout.append(" & ".join(cells)+r" \\")
     write("gain-comparisons","\n".join(layout+[r"\bottomrule\end{tabular}"]))
-    lo, hi = primary["range"]
-    omissions = []
-    for name, key in (("date","leave_day_range"), ("consecutive run","leave_run_range")):
-        if primary[key]:
-            low, high = primary[key]
-            omissions.append(f"Omitting each {name} in turn gave {db(low)} to {db(high)} dB.")
-    omission_text = "Every date and run omission favored acoustics alone (Table~\\ref{tab:influence})." if primary["leave_day_range"] and primary["leave_run_range"] and max(primary["leave_day_range"][-1], primary["leave_run_range"][-1]) < 0 else " ".join(omissions)
-    masks = decision["one_clip_gain_mask_range"]
-    validation = lock["validation_wis"]
     write("primary-results",
-          f"With one earlier clip, AIS slightly {validation_effect} validation predictions (WIS "
-          f"{db(validation['audio_flow'][0])} to {db(validation['fused_flow'][0])} dB). On all {n} "
-          f"held-out targets, the primary comparison, AIS {test_effect} WIS by {pct:.1f}\\% "
-          f"({db(value('audio_flow','wis1'))} to {db(value('fused_flow','wis1'))} dB). "
-          "The sign reversed at every budget (Table~\\ref{tab:gain-comparisons}A).")
+          f"Averaged across the {count_word(validation_days)} dates used for model tuning, adding AIS "
+          f"{validation_effect} the one-clip weighted interval score by {abs(validation_gain[1]):.3f}~dB. "
+          f"Across the {count_word(D)} held-out dates, it {test_effect} the score by {abs(primary['mean']):.3f}~dB "
+          f"({pct:.1f}\\%). The same reversal occurred with two and four earlier readings "
+          r"(Table~\ref{tab:gain-comparisons}A). We had expected traffic reports to be most useful when "
+          "only one acoustic reading was available. That was the setting in which adding traffic carried "
+          "the largest observed penalty.")
+    write("calibration-results",
+          f"At 125~Hz, adding traffic narrowed the nominal 80\\% interval from {value('audio_flow','width125'):.2f} "
+          f"to {value('fused_flow','width125'):.2f}~dB, while the fraction of observations it covered fell from "
+          f"{100*value('audio_flow','coverage125'):.1f}\\% to {100*value('fused_flow','coverage125'):.1f}\\%. "
+          "The fused model thus gave a more confident forecast while missing more than half of the measured levels.")
+    write("waveform-results",
+          f"The size of the one-clip difference depended on which recordings were included. The AIS gain was "
+          f"{db(primary['mean'],signed=True)}~dB for all {n} targets and "
+          f"{db(target_clear['audio_minus_fused_wis_db'],signed=True)}~dB for the {target_clear['targets']} "
+          "whose target recording avoided both digital limits. When both the earlier and target recordings "
+          f"had to avoid the limits, the gain was {db(pair_clear['audio_minus_fused_wis_db'],signed=True)}~dB "
+          f"for {pair_clear['targets']} pairs across all {count_word(int(pair_clear['dates']))} dates "
+          r"(Table~\ref{tab:gain-comparisons}B). The models scored nearly alike in this selected group. "
+          "The restriction also changes which blocks contribute and how they are weighted, so this comparison "
+          "cannot establish that clipping caused the change or that the models are equivalent. An operator "
+          "learns whether the target reached a limit only after it has been recorded.")
+    favored_audio = sum(gain < 0 for gain in primary["daily"].values())
     write("date-results",
-          f"Daily one-clip gains ranged from {db(lo,signed=True)} to {db(hi,signed=True)} dB, positive on "
-          f"{primary['positive_dates']} of {D} dates (Fig.~\\ref{{fig:main}}A). {omission_text} "
-          f"Across four acoustic masks, one-clip gains ranged from {db(masks[0])} to {db(masks[1])} dB.")
-    from datetime import date
+          f"With one earlier recording, {count_word(favored_audio)} of the {count_word(D)} test dates favored "
+          "the acoustic-only model. The overall comparison continued to favor acoustics alone after omitting "
+          r"any single date or any consecutive run of dates (Table~\ref{tab:influence}). The same direction "
+          f"appeared under all {count_word(len(decision['one_clip_gain_by_mask']))} prespecified ways of "
+          "selecting the earlier clip.")
+
     dates = sorted(primary["daily"])
     event_days = load(out/"events.json")
+    peak_day = max(event_days, key=lambda day: event_days[day]["joint_events"])
+    manifests = load(RESULTS/"audit/audit.json")["manifests"]
+    monitoring_records = sum(m["rows"] for path, m in manifests.items() if path.startswith("Multi_Label_Monitoring/"))
+    macros = {
+        "MonitoringRecords": f"{monitoring_records:,}",
+        "ForecastDraws": f"{lock['held_out_draws']:,}",
+        "HeldCount": n,
+        "TestDays": D,
+        "GainInt": f"{gains['G1_minus_G4']['mean']:.3f}",
+        "JointEvents": decision["joint_test_event_count"],
+        "PeakEventCount": event_days[peak_day]["joint_events"],
+        "PeakEventDate": date.fromisoformat(peak_day).strftime("%B %d"),
+    }
+    write("measured", "\n".join(r"\newcommand{\%s}{%s}" % item for item in macros.items()))
+
     report = [r"\begin{tabular}{@{}lrrrrr@{}}\toprule",
               r"UTC date & Targets & Both high & Gain on date & Omit date & Omit run\\ \midrule"]
     run_number = 0
@@ -141,77 +158,49 @@ def paper_text(gen, out, cohort, gains, decision, table, names, lock, validation
                   db(omit_run,signed=True) if omit_run is not None else ""]
         report.append(" & ".join(values)+r" \\")
     write("daily-results","\n".join(report+[r"\bottomrule\end{tabular}"]))
-    paired = decision["paired_controls"]
-    text = [f"The AIS-only flow scored {db(value('ais_flow','wis1'))} dB at each budget. "
-            f"Removing the traffic adjustment changed one-clip fused WIS by "
-            f"{db(decision['unadjusted_minus_adjusted_wis'],signed=True)} dB."]
-    if "outage" in paired:
-        outage = paired["outage"]
-        text.append(f"Hiding AIS changed one-clip WIS by {db(outage['wis_change'],signed=True)} dB "
-                    f"on {outage['targets']:,} outage targets.")
-    if "wrong_time" in paired:
-        wrong = paired["wrong_time"]
-        text.append(f"Swapping AIS panels between blocks matched on date, two-hour period and minute position "
-                    f"changed WIS by {db(wrong['wis_change'],signed=True)} dB on {wrong['targets']:,} targets. "
-                    f"Count or class changed in {held['wrong_time_changed_any_traffic_row']:,} panels.")
-    write("control-results"," ".join(text))
-
-    thresholds = lock["thresholds_dbfs"]
-    event_count = decision["joint_test_event_count"]
-    write("calibration-results",
-          f"{calibration_125} The target-only restriction reduced the one-clip penalty. When both recordings "
-          f"avoided the endpoints, the observed gain was close to zero "
-          f"({db(pair_clear['audio_minus_fused_wis_db'],signed=True)} dB, Table~\\ref{{tab:gain-comparisons}}B).")
-    day_events = max(event_days, key=lambda day: event_days[day]["joint_events"])
-    comp = decision["validation_comparator"]
     write("model-results",
-          f"Persistence scored {db(value('persistence','wis1'))} dB at one clip with 80\\% interval coverage of "
-          f"{100*value('persistence','coverage63'):.1f}\\% and {100*value('persistence','coverage125'):.1f}\\% of outcomes. "
-          f"For {names[comp].lower()}, the validation-selected simpler comparator, one-clip WIS minus fused-flow "
-          f"WIS was {db(decision['comparator_minus_flow_wis'],signed=True)} dB and the Brier difference was "
-          f"{db(decision['comparator_minus_flow_brier'],signed=True)}. The Student $t$ scored "
-          f"{db(value('student','wis1'))} dB. Diffusion scored {db(value('diffusion','wis1'),1)} dB "
-          f"({db(validation['diffusion'][0],1)} dB on validation). Its 80\\% interval widths averaged "
-          f"{value('diffusion','width63'):,.0f} and {value('diffusion','width125'):,.0f} dB.")
+          "The acoustic-only flow had the lowest WIS at every sampling budget. With just one earlier clip, "
+          "carrying the last reading forward was also competitive, and its nominal 80\\% intervals covered "
+          "about four in five observations in both bands. The fused flow gave a slightly better joint-event "
+          "score than direct quantile prediction, while direct quantiles gave the better interval score. "
+          "The diffusion fit had a large error on the tuning dates and produced intervals too wide to be "
+          "useful on the held-out dates.")
+    controls = decision["paired_controls"]
+    control_text = []
+    if "wrong_time" in controls:
+        wrong = controls["wrong_time"]
+        effect = "worsened" if wrong["wis_change"] > 0 else "improved"
+        control_text.append(f"Giving the fitted model a traffic report from the wrong time {effect} its forecasts "
+                            f"on the {wrong['targets']:,} targets eligible for that comparison.")
+    if "outage" in controls:
+        outage = controls["outage"]
+        effect = "improved" if outage["wis_change"] < 0 else "worsened"
+        control_text.append(f"On the {outage['targets']:,} targets used to simulate a feed outage, "
+                            f"hiding the reports {effect} its score.")
+    if "wrong_time" in controls:
+        control_text.append("The timing of the report therefore mattered to the fitted model, even though "
+                            "the model trained on sound alone performed better overall.")
+    write("control-results", " ".join(control_text))
     with (out/"outcome-levels.csv").open() as stream:
         medians = {(r["partition"],r["band_hz"]):float(r["median_dbfs"]) for r in csv.DictReader(stream)}
-    shifted, other = diagnostic["flagged_date"], diagnostic["unflagged_date"]
-    shift_check = ""
-    if shifted["audio_minus_fused_wis_db"] and other["audio_minus_fused_wis_db"]:
-        shift_check = (f"One-clip gains were {db(shifted['audio_minus_fused_wis_db'],signed=True)} dB on the "
-                       f"{shifted['dates']} dates flagged for a broadband median shift of at least 6 dB and "
-                       f"{db(other['audio_minus_fused_wis_db'],signed=True)} dB on the other {other['dates']}. ")
     write("level-shift",
-          f"Lower recorded levels on the test dates offer one possible explanation for poor transfer. "
-          f"The 63 and 125~Hz medians were {db(medians['test','63'],1)} and {db(medians['test','125'],1)} dB re FS "
-          f"on test dates, compared with {db(medians['validation','63'],1)} and {db(medians['validation','125'],1)} dB "
-          f"on validation dates and {db(medians['train','63'],1)} and {db(medians['train','125'],1)} dB during training. "
-          f"Both bands exceeded their training thresholds ({db(thresholds[0],1)} and {db(thresholds[1],1)} dB re FS) "
-          f"in {event_count} test recordings, {event_days[day_events]['joint_events']} on "
-          f"{date.fromisoformat(day_events).strftime('%B %d')}. {shift_check}The experiment cannot distinguish changes "
-          "in the sound field from changes in the recording chain or establish what caused the reversal.")
+          f"At 63 and 125~Hz, median recorded levels were lower on test dates "
+          f"({db(medians['test','63'],1)} and {db(medians['test','125'],1)}~dB re FS) than on tuning dates "
+          f"({db(medians['validation','63'],1)} and {db(medians['validation','125'],1)}~dB re FS). "
+          "This shift may help explain the reversal, but the sound field and the recording chain could "
+          "both contribute and the experiment does not establish the cause.")
 
     write("discussion-result",
-          f"For a port operator estimating these bands from sparse readings at this receiver, the full-cohort "
-          f"results favor using recent acoustics alone. The small one-clip validation gain "
-          f"({db(validation_gain[1],signed=True)} dB) reversed on held-out dates, and the tighter 125~Hz "
-          "intervals missed more recordings. Before relying on AIS to narrow a forecast, check WIS and "
-          "coverage on additional dates spanning the station's recorded level range.\n\n"
-          f"The near-zero one-clip gain for the {pair_clear['targets']} pairs that avoided digital endpoints "
-          f"applies to a selected sample. The restriction changes which recordings and blocks contribute, "
-          f"and redistributes the within-date weights across the remaining blocks and targets. This comparison "
-          "cannot establish that clipping caused the full-cohort result or that the models are statistically "
-          "equivalent. An operator learns the target's endpoint status only after recording it.")
-
-    hardware = load(out/"hardware.json")
-    fit, prediction = hardware["stage/fit.json"], hardware["stage/predict.json"]
-    timing = {arm: next(v for key,v in hardware.items() if key.endswith("/"+arm+"-17-1-17-aligned.timing.json"))
-              for arm in ("fused_flow","diffusion")}
-    write("computation-results",
-          "The signal transforms, statistical and neural fits, draws, scoring and sensitivities ran on a "
-          "Thunderbolt-connected NVIDIA RTX 5000 Ada (32 GB). "
-          f"Fitting and validation took {fit['wall_seconds']/60:.1f} min and held-out prediction took "
-          f"{prediction['wall_seconds']/60:.1f} min. For the same {n} targets and 4,096 draws (one clip, seed 17), "
-          f"the fused flow took {timing['fused_flow']['wall_seconds']:.2f} s and diffusion {timing['diffusion']['wall_seconds']:.2f} s. "
-          f"Peak allocated GPU memory during fitting and held-out prediction was "
-          f"{fit['peak_allocated_bytes']/2**30:.2f} and {prediction['peak_allocated_bytes']/2**30:.2f} GiB, respectively.")
+          "We asked what a vessel traffic report adds when a port already has a recent hydrophone reading. "
+          "At Valencia, the model using recent sound alone gave the best overall forecasts of the levels "
+          "recorded later, even when only one earlier clip was available. A hydrophone reading captures "
+          "the combined sound reaching the receiver, including contributions that a vessel report cannot "
+          "describe. For this station, that makes recent sound a practical starting point for estimating "
+          "local noise during gaps in recording.\n\n"
+          "Another port can use the same comparison to decide when its traffic reports add value. On new "
+          "recording days that span quieter and louder conditions, the station can make two estimates for "
+          "each selected window, one from recent sound and one that also uses the traffic report available "
+          "at that time. Comparing both estimates with what the hydrophone recorded shows which source "
+          "combination gives the more accurate forecast and how often its stated range contains the measured "
+          "level. That gives the operator local evidence for deciding when to use AIS and how much confidence "
+          "to place in the resulting noise estimate.")

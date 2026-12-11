@@ -8,10 +8,12 @@
 \pdfpagewidth=\paperwidth
 \pdfpageheight=\paperheight
 \pagestyle{empty}
-\hypersetup{pdftitle={Do vessel traffic reports improve underwater noise estimates from sparse hydrophone recordings in Valencia?},pdfauthor={Alexander V. Mantzaris}}
+\hypersetup{pdftitle={Do vessel traffic reports improve underwater noise estimates from sparse hydrophone recordings in Valencia?},pdfauthor={Alexander V. Mantzaris and James H. Korris}}
 \title{Do vessel traffic reports improve underwater noise estimates from sparse hydrophone recordings in Valencia?}
 \author[a]{Alexander V. Mantzaris}
+\author[b]{James H. Korris}
 \affil[a]{Department of Statistics and Data Science, University of Central Florida, Orlando, Florida, USA}
+\affil[b]{Creative Technologies Inc.}
 \input{generated/measured.tex}
 \begin{document}
 \maketitle
@@ -25,24 +27,24 @@ Consider a monitoring station with one usable acoustic reading in the last ten m
 
 The association between vessel traffic and received sound is well established. Bassett and colleagues combined a year of AIS and hydrophone measurements to estimate a vessel noise budget in Admiralty Inlet.\cite{bassett} Rogers, Wales and Means combined recent acoustics, traffic observations and environmental information to forecast ambient levels with a large array.\cite{rogers} Rovinelli and colleagues evaluated traffic-based sound fields against recordings from monitoring stations.\cite{rovinelli} Those studies motivate a more specific comparison. For a \emph{particular recorded window}, does access to a time-aligned traffic summary improve the predictive distribution of low-frequency sound? Scoring both forecasts against the same held-out waveform isolates the contribution of access to traffic under a stated acoustic sampling policy.
 
-We make two linked comparisons. First, we remove AIS or earlier audio and refit the same conditional model. We also test a proposed adjustment that carries an earlier acoustic residual forward as the reported traffic mix changes. Our primary hypothesis is a reduction in weighted interval score after adding AIS to one earlier recording. We also test whether that reduction increases as sampling becomes sparser. Second, we compare the fused generator with persistence, direct quantiles, a bivariate Student distribution and conditional diffusion. To favor the generator over the validation-selected simpler model, we require lower WIS overall and under each date omission, a lower Brier score for the joint high-noise event, and at most five percentage points of additional 80\% coverage error per band.
+We make two linked comparisons. First, we remove AIS or earlier audio and refit the same conditional model. We also test a proposed adjustment that carries an earlier acoustic residual forward as the reported traffic mix changes. Our primary hypothesis is a reduction in weighted interval score (WIS) after adding AIS to one earlier recording. We also test whether that reduction increases as sampling becomes sparser. Second, we compare the fused generator with persistence, direct quantiles, a bivariate Student distribution and conditional diffusion. To favor the generator over the validation-selected simpler model, we require lower WIS overall and under each date omission, a lower Brier score for the joint high-noise event, and at most five percentage points of additional 80\% coverage error per band.
 
 The population of interest comprises recorded scenes at one receiver, each with at least one AIS-reported vessel. Extending this comparison to arbitrary minutes in the port would require knowing when the recorder was active and how the benchmark sampled its recordings.
 
 \clearpage
-\section{A date-separated cohort at the Port of Valencia}
-PORTIA associates three-second recordings from a fixed array with contemporaneous AIS summaries.\cite{portia,release} The public v2 release contains 95,022 recording identifiers across three benchmarks. Their 110,269 memberships include repeated identifiers. We start with the 34,996 multi-label monitoring records, which include mixed traffic, and audit annotations against the other two benchmarks. We require agreement among populated counts, classes and identifiers, allowing a tolerance of 0.001~km for distances. The audit finds 2,606 conflicting identifiers across the release, including 557 in the sampling frame. Sixteen UTC dates appear in all three publisher partitions of that frame. We assign entire dates to training, validation or testing.
+\section{Recordings and vessel reports at the Port of Valencia}
+PORTIA pairs three-second underwater recordings from the Port of Valencia with reports of nearby vessel traffic at the same time.\cite{portia,release} We began with the \MonitoringRecords{} records in its multi-label monitoring benchmark because they include scenes with several vessels. Some recordings appear in more than one benchmark, which allowed us to check whether their annotations agreed on the vessels present and their distances. We excluded conflicting records before dividing the data. Because the publisher's partitions share recording dates, we assigned each complete UTC date to training, tuning or testing. The test therefore asks how well a model transfers to a new day at the receiver.
 
-We construct disjoint ten-minute UTC blocks. After removing overlaps, we select the first complete three-second recording in each of minutes zero through three. Minute four provides a guard. We select the first complete recording in each represented minute from five through nine and require at least two targets. The gap across different partitions exceeds the ten-minute embargo on both sides. The selection uses fractional recording timestamps and benchmark annotations. The held-out acoustic values play no role in choosing the windows.
+Within each ten-minute block, we separated the sound an operator could already have heard from the sound we wanted to estimate. We took the first complete recording in each of the first four minutes as a possible earlier reading, then left the fifth minute unused to create a gap. In each of the final five minutes that contained a complete recording, we selected the first one as a target. A block qualified if it supplied all four earlier readings and at least two targets. We selected these windows from timestamps and annotations before examining the target sound levels, so the same later recordings could be used to compare every method.
 
 \begin{table}[ht]
-\caption{Cohort before and after waveform verification. A block contributes four earlier clips and two to five later targets. Each target is scored under all three acoustic budgets.}
+\caption{Ten-minute blocks and later target recordings before and after waveform checks.}
 \label{tab:cohort}\centering\small\input{generated/cohort-table.tex}
 \end{table}
 
 \begin{figure}[ht]
 \centering\includegraphics[width=.93\linewidth]{figures/support-after-qc.pdf}
-\caption{Target recordings and eligible blocks on the dates represented in the multi-label manifests. Bars and markers show manifest support. Black ticks show retained counts after waveform checks. Crosses identify represented dates with zero eligible blocks. Dates between observations have no assigned value.}
+\caption{Target recordings (bars) and eligible blocks (markers) by date. Black ticks show totals after waveform checks. Crosses mark dates with zero eligible blocks.}
 \label{fig:support}
 \end{figure}
 
@@ -50,54 +52,53 @@ We construct disjoint ten-minute UTC blocks. After removing overlaps, we select 
 
 
 \clearpage
-\section{From two information sources to a paired noise estimate}
-For each waveform we take channel zero, convert signed PCM amplitude to units of digital full scale (FS), and preserve its original gain. We subtract the mean in each of five one-second frames, apply a periodic Hann window and use 50\% overlap. With $f_s=32{,}000$~Hz, one-Hz frequency spacing, endpoint factor $c_j=1$ at DC and Nyquist and $c_j=2$ elsewhere, we compute
+\section{Estimating low-frequency noise from~sound~and~vessel~reports}
+For each recording, we estimate the sound level in two bands centered near 63 and 125~Hz, both used in European marine-noise monitoring.\cite{eu} Measuring the bands together lets us ask whether both are elevated in the same recording. We use the first hydrophone channel at its original gain and express amplitude relative to digital full scale (FS). To estimate the energy in each band, we divide the clip into five one-second frames with 50\% overlap, subtract each frame's mean, apply a periodic Hann window and average the resulting spectra.
 \begin{equation}
  \widehat S_j=\frac{c_j\sum_{\ell=1}^{5}|\mathrm{FFT}(w x_\ell)_j|^2}
  {5f_s\sum_n w_n^2},\qquad
  y_b=10\log_{10}\max\!\left(10^{-12},\,\frac{\sum_j L_{bj}\widehat S_j}{1\,\mathrm{FS}^2}\right).
  \label{eq:level}
 \end{equation}
-$L_{bj}$ is the overlap in Hz between the bin and the exact base-ten third-octave band. Its edges are $f_b10^{\pm0.05}$ for $f_b=10^{1.8}$ or $10^{2.1}$~Hz. The nominal frequencies are used in European marine-noise monitoring.\cite{eu} Our outcome is a three-second digital level on this acquisition chain. An absolute sound-pressure estimate would require a calibrated transfer from the recorded samples to pressure.
+Here $x_\ell$ is a centered frame and $w$ its window. At $f_s=32{,}000$~Hz the bins are 1~Hz apart. The one-sided factor $c_j$ is 1 at DC and Nyquist and 2 elsewhere. $L_{bj}$ is the overlap in Hz of bin $j$ with the band bounded by $f_b10^{\pm0.05}$, where $f_b=10^{1.8}$ or $10^{2.1}$~Hz. The resulting levels describe the sound as recorded by this receiver. Converting them to absolute sound pressure would require a calibration for the recording system.
 
-Each target receives four earlier AIS rows and its own AIS row. Each row encodes log-transformed vessel count, seven class indicators and log-transformed nearest-class distances. The representation distinguishes an absent class, a present class with unknown distance and a missing feed. Shared inputs are elapsed slot ages and the sine and cosine of UTC time of day. The acoustic inputs are the available earlier band pairs and their masks. The target waveform is opened for measurement and scoring through a separate outcome store.
+The hydrophone and the traffic report describe different aspects of the same scene. An earlier acoustic reading measures the combined sound that reached the receiver, while AIS describes the reported vessels nearby when we want to estimate the sound. For each target, we use the traffic report at that time and the reports accompanying the four earlier recording slots. Each report gives the vessel count, the classes present and the nearest reported distance for each class. We distinguish an absent vessel class from an unknown distance or a missing report. The model also receives the time of day and the age of each available acoustic reading. For held-out targets, the measured sound levels are reserved for scoring.
 
 \begin{figure}[ht]
 \centering\includegraphics[width=.89\linewidth]{figures/example-after-qc.pdf}
-\caption{One retained ten-minute block at the one-clip budget. Upper marks span the actual three-second recordings. Lower marks show vessel counts at the observed times. Unmarked intervals contain no selected observation.}
+\caption{Selected three-second recordings (top) and reported vessel counts (bottom) in one ten-minute block.}
 \label{fig:block}
 \end{figure}
 
-Let $\mu(a)$ be a two-band mean from a ridge-regularized additive traffic regression. For observed traffic rows at earlier time $i$ and target time $t$, let $D_{it}$ be their mean absolute difference in training-scaled coordinates. If either row is missing, set $D_{it}=0$ and the shift $\delta_{it}=0$. Otherwise $\delta_{it}=\mu(a_t)-\mu(a_i)$. With ages in seconds, available acoustic slots $C_k$ and a unit prior weight, our anchor is
+We start with $\mu(a_t)$, the mean level in each band predicted from the traffic report at the target time. An earlier hydrophone reading can refine that estimate because it measures the sound that actually reached the receiver. We give the reading more weight when it is recent and the reported traffic is similar. We also shift its level by $\delta_{it}=\mu(a_t)-\mu(a_i)$, the change in mean level predicted from the two reports. In Eq.~\ref{eq:anchor}, $C_k$ contains the retained earlier readings and $D_{it}$ measures the mean absolute difference between the two reports after scaling their variables on the training data. Time differences are measured in seconds.
 \begin{equation}
  w_{it}=\exp[-(t-t_i)/240-D_{it}],\qquad
  b_t=\frac{\mu(a_t)+\sum_{i\in C_k} w_{it}(y_i+\delta_{it})}
                  {1+\sum_{i\in C_k} w_{it}} .
  \label{eq:anchor}
 \end{equation}
-A missing target row uses the training-weighted mean. The adjustment downweights an earlier scene with a different traffic mix and shifts its measured level by the estimated change in traffic mean. An ablation sets both $D_{it}$ and $\delta_{it}$ to zero while retaining the raw traffic rows.
+If either report is missing, we set $D_{it}$ and $\delta_{it}$ to zero. A missing target report uses the training-weighted mean as its starting value. To test whether the adjustment itself helps, we also fit a model that receives the same traffic reports with $D_{it}$ and $\delta_{it}$ set to zero throughout.
 
-We fit $\mu$ using spline terms for continuous count and distance, class and missingness indicators, and a ridge penalty of 0.01. We fit the anchor and feature scaling out of fold on three groups of training dates, then refit them on all training dates for validation and test.
+We estimate $\mu$ with a ridge-regularized additive regression that uses vessel counts, distances, classes and missing-data indicators. When constructing inputs for a training date, we fit the regression and its scaling on other groups of training dates. We then refit them on all training dates before applying them to the tuning and test recordings.
 
-\clearpage
 \section{Predictors and paired scoring}
-A hash of the block key, slot and seed gives a nested order of the four acoustic readings. Budgets take the first one, two or four. The weighted median age of the latest available audio on held-out dates was \AgeOne~s at one clip and \AgeFour~s at four.
+We compared forecasts made from one, two or four earlier recordings while keeping the target recording fixed. Within each block, the one-clip forecast uses a reading that is also available to the two- and four-clip forecasts. Adding clips can supply a more recent reading as well as a larger sample, so the budgets reflect both the number and the timing of the available observations.
 
-The full flow adds a sampled two-dimensional residual to Eq.~\ref{eq:anchor}. It uses four alternating rational-quadratic coupling layers, eight bins and linear tails, fitted by exact likelihood.\cite{durkan} The audio-only, AIS-only and unadjusted flows are independently fitted with the same conditioner dimensions. For comparison, persistence draws a paired training residual around the latest retained reading. A direct model learns seven ordered quantiles and a joint-event probability. A bivariate Student $t$ models location and log scale with additive predictors and shares a chi-squared draw between bands. A diffusion model learns residual noise on 100 cosine-schedule steps and generates a pair in 20 deterministic DDIM steps.\cite{ddim}
+The fused model uses a normalizing flow to generate plausible pairs of sound levels around the estimate in Eq.~\ref{eq:anchor}.\cite{durkan} We fit matched versions using sound alone, AIS alone, and both sources with the traffic adjustment removed. These comparisons show what each source and the adjustment contribute. We also compare the flow with four alternatives: carrying the latest reading forward, predicting quantiles directly, fitting a bivariate Student $t$ distribution, and generating levels by conditional diffusion.\cite{ddim}
 
-We sample training dates, blocks within date and targets within block with equal probabilities at each level. The models see all three budgets and a 25\% whole-panel dropout for AIS-bearing fits. Validation selects between widths 32 and 64 with a common width for the four flows and between two Student $t$ ridge penalties. We score seeds 17, 29 and 43 separately before averaging their scores. Stochastic predictions use 4,096 paired draws per target and seed. The fit, model choice and outcome thresholds are locked before opening the held-out labels for scoring.
+During training, we sampled dates, blocks within dates and targets within blocks so that days with many recordings would not dominate the fit. Models using AIS also encountered simulated traffic-feed outages. We used two dates for model tuning, including early stopping and the choice of model settings. We then fixed the models and event thresholds before evaluating the five held-out dates. Scores for the learned models were averaged across three training seeds, with \ForecastDraws{} paired draws for each simulated forecast.
 
-For the median $q_{.5}$ and central 50\%, 80\% and 90\% predictive intervals $[l_\alpha,u_\alpha]$, we use the weighted interval score in dB.\cite{wis} With $[z]_+=\max(z,0)$,
+A useful forecast gives both a central estimate and a range that reflects how uncertain that estimate is. The weighted interval score penalizes error in the median, unnecessarily wide intervals and observations that fall outside an interval.\cite{wis} Lower scores indicate better forecasts. Here $q_{.5}$ is the median, $[l_\alpha,u_\alpha]$ are the central 50\%, 80\% and 90\% intervals for $\alpha=.5,.2,.1$, respectively, and $[z]_+=\max(z,0)$.
 \begin{equation}
  \mathrm{WIS}(y)=\frac{\tfrac12|y-q_{.5}|+
  \sum_{\alpha\in\{.5,.2,.1\}}\!\left\{\tfrac{\alpha}{2}(u_\alpha-l_\alpha)
        +[l_\alpha-y]_+ +[y-u_\alpha]_+\right\}}{3.5}.
  \label{eq:wis}
 \end{equation}
-We average bands within target, targets within block, blocks within date, and finally dates. At each budget $k$, AIS gain is $G(k)=\mathrm{WIS}_{\rm acoustic}(k)-\mathrm{WIS}_{\rm fused}(k)$ for the matched flows. Positive values favor fusion. The primary comparison is $G(1)$ on all held-out targets. The Brier score evaluates the probability that both bands exceed their respective day- and block-weighted training 75th percentiles.
+We average the two bands within each recording, then average recordings within blocks, blocks within dates and finally the dates themselves. This gives each test date equal influence. Our primary comparison uses one earlier clip and defines AIS gain as acoustic-only WIS minus fused WIS, so a positive gain favors adding traffic reports. We also use the Brier score to assess the predicted probability that both bands exceed their respective training 75th percentiles in the same recording.
 
 \begin{table}[ht]
-\caption{Held-out forecasts for \HeldCount\ targets on \TestDays\ dates. Lower WIS and Brier scores are better. At one clip, $\Delta_{\rm row}$ is acoustic-only WIS minus the row's WIS. The fused-flow row gives $G(1)$. Coverage is for a central 80\% predictive interval for one window. Coverage and Brier use one clip.}
+\caption{Held-out forecasts for \HeldCount\ targets on \TestDays\ dates. Lower WIS and Brier scores are better. At one clip, $\Delta_{\rm row}$ is acoustic-only WIS minus the row's WIS. The fused row gives the primary AIS gain. Coverage and Brier use one clip.}
 \label{tab:results}\centering\small\input{generated/results-table.tex}
 \end{table}
 
@@ -105,40 +106,34 @@ We average bands within target, targets within block, blocks within date, and fi
 
 \input{generated/control-results.tex}\par
 
-\clearpage
-\section{AIS gain across dates and waveform subsets}
+\section{What vessel reports added on new recording dates}
 \input{generated/primary-results.tex}\par
 
 \begin{table}[!ht]
-\caption{AIS gain in dB (acoustic-only WIS minus fused WIS). Positive values favor fusion. Panel B applies nested digital-endpoint restrictions to the one-clip forecasts.}
+\caption{AIS gain (acoustic-only WIS minus fused WIS, dB). Positive values favor fusion.}
 \label{tab:gain-comparisons}\centering\small\input{generated/gain-comparisons.tex}
 \end{table}
 
 \input{generated/calibration-results.tex}\par
 
+\input{generated/waveform-results.tex}\par
+
 \begin{figure}[!ht]
 \centering\includegraphics[width=\linewidth]{figures/main-result.pdf}
-\caption{Left, validation and held-out AIS gains by budget. The held-out one-minus-four gain contrast is \GainInt~dB. Right, 50\%, 80\% and 95\% predictive-mass contours for a preselected one-clip target. The cross marks observed levels and dotted lines the training thresholds.}
+\caption{AIS gains by date and budget (A). The held-out one-minus-four-clip gain contrast is $\GainInt$~dB. For one preselected target (B), contours enclose 50\%, 80\% and 95\% of forecast mass. Dotted lines mark the training thresholds.}
 \label{fig:main}
 \end{figure}
 \input{generated/date-results.tex}\par
 
 \begin{table}[!ht]
-\caption{One-clip gain in dB per date and after omitting a date or consecutive run. Run omissions appear on the first date of each run. \emph{Both high} counts joint exceedances.}
+\caption{One-clip AIS gain (dB). Run omissions appear on the first date of each run. Of the \JointEvents\ joint high-noise events (\emph{Both high}), \PeakEventCount\ occurred on \PeakEventDate.}
 \label{tab:influence}\centering\small\input{generated/daily-results.tex}
 \end{table}
 
-\clearpage
-\section{Implications for monitoring at this receiver}
-\input{generated/discussion-result.tex}\par
-
 \input{generated/level-shift.tex}\par
 
-The five held-out dates fall in three calendar runs. Table~\ref{tab:influence} describes variation across them. Mistimed traffic reports also worsened the fused predictions (Section~4). AIS summarizes reported vessels, while the receiver records the total sound from all contributors. A deployment with delayed AIS messages, a different recording chain or continuous coverage would pose a different prediction problem.
-
-\input{generated/computation-results.tex}\par
-
-The public archive contains separate target predictions and measured levels, frozen masks and donor assignments, and the inputs for each figure. We repeated scoring and typesetting and reconciled the table against the exported per-target quantiles and joint probabilities. The dataset is distributed under CC BY 4.0.\cite{release} The source and results are available in the \href{https://github.com/mantzaris/ICASIS2027/tree/main/acousticFusion}{ICASIS2027 acousticFusion repository}.
+\section{What this means for port noise monitoring}
+\input{generated/discussion-result.tex}\par
 
 \bibliographystyle{spiebib}
 \bibliography{references}

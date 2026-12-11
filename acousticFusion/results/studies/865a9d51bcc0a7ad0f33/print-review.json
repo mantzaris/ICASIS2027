@@ -1,26 +1,39 @@
 {
-  "abstract_words_from_pdf": 176,
+  "abstract_and_conclusion_match_supplied_text": true,
+  "abstract_words_from_pdf": 171,
   "all_pages_visually_reviewed": true,
   "embedded_fonts": 22,
   "findings": {
     "abstract": 1,
-    "date_omissions": "page 5, Table 4",
-    "endpoint_subsets": "page 5, Table 3B",
-    "operator_discussion": 6,
-    "partition_gain": "page 5, Table 3A and Figure 3A"
+    "date_omissions": "page 6, Table 4",
+    "endpoint_subsets": "page 5, Table 3B and accompanying paragraph",
+    "interval_calibration": "page 5, after Table 3",
+    "joint_events": "page 6, Table 4 caption",
+    "operator_conclusion": 6,
+    "partition_gain": "page 5, Table 3A and Figure 3A",
+    "possible_level_shift": "page 6, end of Section 5"
   },
   "grayscale_main_comparison_reviewed": true,
   "pages": 6,
-  "paper_sha256": "dacde6d3e3df5801f9110dd42b47fe584df8ac06aa65d6960315a9c3cc90e021",
+  "paper_sha256": "98321ad92f45db6e61e6b2275dbace3a15a68c63e57ecaf52068e9e7577e711a",
   "paper_size": "A4",
+  "pdf_author": "Alexander V. Mantzaris and James H. Korris",
   "rasterizer": "pdftoppm -r 110 -png",
   "references": 9,
+  "rendered_affiliations": {
+    "a": "Department of Statistics and Data Science, University of Central Florida, Orlando, Florida, USA",
+    "b": "Creative Technologies Inc."
+  },
+  "rendered_author_markers": {
+    "a": "Alexander V. Mantzaris",
+    "b": "James H. Korris"
+  },
   "reviewed_page_png_sha256": {
-    "page-1.png": "b30345db683da3585a5623e5c36daab750d5370072f9031529ed96e0dbbd2469",
-    "page-2.png": "033e4650f8f810cb318080b568ebb730fc3a50c05119cb3f387f5cfe2b2c4807",
-    "page-3.png": "5be27dc46c5dc02226c7fea7ab7ac4ce13b466fa927e075920894d2665945b03",
-    "page-4.png": "0c648e1771cc18da3dfc10ac9f064a69ea2b9dceca13bb9e0cd377d9058248c7",
-    "page-5.png": "2e75799d1f58781222f461f3a3bff7eb42f0a00c0c1cb70dee8a10c1ad4bfc42",
-    "page-6.png": "ed924e1ccd1902a338c4931eea27cf7fbbc023ed15fdc9b7948c98db7dae5c08"
+    "page-1.png": "033637a9876ac05e625292eb3890321259cf72b967505cb1d8aac88ca1617bf6",
+    "page-2.png": "30ae2bd8e4cf957481d1bfd1d4ed9e1bb854df8a6cf605960d0f9b87a596fabd",
+    "page-3.png": "48e313100db302cff1d3b1b1b8536eccdfdeabea30839c7d5ef14b60f88d17f1",
+    "page-4.png": "c5c278c56e6c4b71a305684df6647e065b88ac0c76b5eecc6349251838b6e81e",
+    "page-5.png": "f887c53cef0e68bfca651db006628ae58a9eb253258cb551df49d198c46ac442",
+    "page-6.png": "5ec14dbe2388577e060ea5a4663f7e0e449cfcbf5073baacba974687c6cc3af3"
   }
 }
