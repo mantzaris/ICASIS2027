@@ -105,3 +105,5 @@ A clean archive of the published manuscript commit edcd1132c5ee773f3be9207a62a2d
 Restored two sentences. Section 2 reports that the vessel count or class mix changed in 559 of 741 held-out comparisons with the earlier clip. The frozen cohort recorded 109, 200, 92, 118 and 40 changes on the five test dates. The paragraph after Table 2 reports what the traffic adjustment contributed. Removing it lowered WIS from 4.260 to 4.203 dB with one clip, from 3.828 to 3.766 dB with two, and from 3.421 to 3.389 dB with four. The acoustic-only model had the lowest WIS at each budget.
 
 Compared the full extracted text with the preceding PDF and verified that exactly the two supplied sentences were added. Adjusted the space around Figure 2 to retain six A4 pages at the existing type and figure sizes. Inspected every page and reproduced the PDF and its 15 included LaTeX files from the saved study.
+
+A clean archive of manuscript commit e7a997e80723b9335086a88138d7623e12e60ba6 reproduced the reviewed PDF, 15 LaTeX inputs and 12 figure files byte for byte. The Ada check reconciled all eight model rows with the archived forecasts.
