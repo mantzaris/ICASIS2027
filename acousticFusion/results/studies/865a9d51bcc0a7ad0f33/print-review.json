@@ -3,6 +3,7 @@
   "abstract_words_from_pdf": 171,
   "all_pages_visually_reviewed": true,
   "bibtex_warning": "No volume deposited for the early online PORTIA descriptor (10.1038/s41597-026-08384-9).",
+  "body_text_and_pagination_match_commit": "e367387c0d5cb6fe1e1205e72622a1b3a18eed9c",
   "class_and_bst_match_conference_archive": true,
   "embedded_fonts": 22,
   "findings": {
@@ -20,9 +21,10 @@
   "grayscale_main_comparison_reviewed": true,
   "keywords": 6,
   "pages": 6,
-  "paper_sha256": "4949562ecf7fc6a0f1fd1366d8c0c7fc64a8b3702e3ea579c85565afb0a50f1a",
+  "paper_sha256": "342b49adc0b1490c4335e8fe37665395208fecfe56872c9784306a121b077133",
   "paper_size": "A4",
   "pdf_author": "Alexander V. Mantzaris and James H. Korris",
+  "pdf_title": "Does Fusion of Sparse Acoustic Recordings and Vessel Traffic Reports Improve Underwater Noise Estimates?",
   "raster_ink_margins_mm_at_288dpi": [
     {
       "bottom": 52.83,
@@ -72,13 +74,12 @@
     "b": "James H. Korris"
   },
   "reviewed_page_png_sha256": {
-    "page-1.png": "417d18726c1cb6c4d43f69f118dd7bbc7706c119b8280d4dc9acced966abf6e8",
+    "page-1.png": "db2f08cf084dc2a04051254a26488cd5ee9bb6d4238dbc38d303f511840fdfa9",
     "page-2.png": "63192056eb6917970e699939d45cfdafe11c23c18429c1f297d747dc1a20b2ce",
     "page-3.png": "66c4b2d2d780f123ad315f261fd4628720459de0d79fd906f95493251624a3b2",
     "page-4.png": "9144a20b0e4585ff7ccc8dc1d1f53f27207c77dc17e41453aa69e2f53957c0db",
     "page-5.png": "fd6d0eabac5da30f23d19836b0a29e36cf62ddefedddd6ac845c0aa9d363b89e",
     "page-6.png": "bc95ccc9fb89b5f16603110ae87f01e128ecaa664cdb3620549e32df24e4e102"
   },
-  "standalone_source_files": 7,
-  "text_and_pagination_match_commit": "cda7825e61fcbeb78ace074fe969460023f42309"
+  "standalone_source_files": 7
 }

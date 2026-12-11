@@ -117,3 +117,7 @@ Verified the conference's current LaTeX download against the archived package. T
 Repeated rendering from the frozen study and typesetting. The master, PDF, inline-data receipt, score table and 12 figure files were byte-identical across the two checks. The verified PDF SHA-256 is 4949562ecf7fc6a0f1fd1366d8c0c7fc64a8b3702e3ea579c85565afb0a50f1a.
 
 A clean archive of the published manuscript commit c75b8efe9764c25b6761276bb252444cf5f955cb regenerated the five inline regions, all 12 figure files and the PDF. The physical RTX 5000 Ada reconciled all eight model rows from the 741 target observations and their saved forecasts, with a maximum absolute difference of 4.55e-13. The seven-file source ZIP was unpacked and compiled independently with latexmk. Its PDF matched the reviewed copy byte for byte. [Portable rebuild receipt](results/studies/865a9d51bcc0a7ad0f33/portable-rebuild.json)
+
+## 2026-12-11 | Manuscript title
+
+Set the printed title and PDF metadata to “Does Fusion of Sparse Acoustic Recordings and Vessel Traffic Reports Improve Underwater Noise Estimates?” and inspected the two-line title on page 1. Compared the six A4 pages with the preceding PDF. The only visible change was the title. All nine references resolved, and the repeated manuscript build reproduced the PDF byte for byte.
