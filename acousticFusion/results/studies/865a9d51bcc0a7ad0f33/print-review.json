@@ -11,11 +11,13 @@
     "joint_events": "page 6, Table 4 caption",
     "operator_conclusion": 6,
     "partition_gain": "page 5, Table 3A and Figure 3A",
-    "possible_level_shift": "page 6, end of Section 5"
+    "possible_level_shift": "page 6, end of Section 5",
+    "traffic_adjustment": "page 4, paragraph after Table 2",
+    "traffic_changes": "page 2, Section 2 before Table 1"
   },
   "grayscale_main_comparison_reviewed": true,
   "pages": 6,
-  "paper_sha256": "98321ad92f45db6e61e6b2275dbace3a15a68c63e57ecaf52068e9e7577e711a",
+  "paper_sha256": "b836f298fc1d648712a0dadcfd09dac59e65791cceb5177a8f78d4f286b3e2c3",
   "paper_size": "A4",
   "pdf_author": "Alexander V. Mantzaris and James H. Korris",
   "rasterizer": "pdftoppm -r 110 -png",
@@ -30,9 +32,9 @@
   },
   "reviewed_page_png_sha256": {
     "page-1.png": "033637a9876ac05e625292eb3890321259cf72b967505cb1d8aac88ca1617bf6",
-    "page-2.png": "30ae2bd8e4cf957481d1bfd1d4ed9e1bb854df8a6cf605960d0f9b87a596fabd",
-    "page-3.png": "48e313100db302cff1d3b1b1b8536eccdfdeabea30839c7d5ef14b60f88d17f1",
-    "page-4.png": "c5c278c56e6c4b71a305684df6647e065b88ac0c76b5eecc6349251838b6e81e",
+    "page-2.png": "126a4cbe6df923d4fd9f7bb5ad74d8b011c41a7079c08c2fe260c2df0e75cb30",
+    "page-3.png": "25ce35ed5e054192327d775132e7120dfef12ffdb0df97f7627f82ba20ebe35b",
+    "page-4.png": "2bd5d36d6d568b078643ab3f7f0e69051c74ec29ea07f9bf9ed51c2df2d3ef37",
     "page-5.png": "f887c53cef0e68bfca651db006628ae58a9eb253258cb551df49d198c46ac442",
     "page-6.png": "5ec14dbe2388577e060ea5a4663f7e0e449cfcbf5073baacba974687c6cc3af3"
   }

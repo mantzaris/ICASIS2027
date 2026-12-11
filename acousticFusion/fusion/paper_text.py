@@ -34,7 +34,7 @@ def paper_text(gen, out, cohort, gains, decision, table, lock, validation_gain):
     for part, label in (("train","Training"),("validation","Validation"),("test","Held out")):
         days = [d for d in sorted(counts) if parts[d]==part]
         totals = {key:sum(counts[d].get(key,0) for d in days) for key in
-                  ("candidate_blocks","candidate_targets","kept_blocks","kept_targets")}
+                  ("candidate_blocks","candidate_targets","kept_blocks","kept_targets","count_or_class_changed")}
         partition_counts[part] = totals
         cells = [label, dates[part]]+[f"{totals[k]:,}" for k in
                  ("candidate_blocks","candidate_targets","kept_blocks","kept_targets")]
@@ -135,6 +135,7 @@ def paper_text(gen, out, cohort, gains, decision, table, lock, validation_gain):
         "MonitoringRecords": f"{monitoring_records:,}",
         "ForecastDraws": f"{lock['held_out_draws']:,}",
         "HeldCount": n,
+        "HeldTrafficChanges": held["count_or_class_changed"],
         "TestDays": D,
         "GainInt": f"{gains['G1_minus_G4']['mean']:.3f}",
         "JointEvents": decision["joint_test_event_count"],
@@ -161,7 +162,9 @@ def paper_text(gen, out, cohort, gains, decision, table, lock, validation_gain):
     write("model-results",
           "The acoustic-only flow had the lowest WIS at every sampling budget. With just one earlier clip, "
           "carrying the last reading forward was also competitive, and its nominal 80\\% intervals covered "
-          "about four in five observations in both bands. The fused flow gave a slightly better joint-event "
+          "about four in five observations in both bands. Removing the proposed traffic adjustment slightly "
+          "improved the fused model at all three sampling levels, and the acoustic-only model still had the "
+          "lowest score. The fused flow gave a slightly better joint-event "
           "score than direct quantile prediction, while direct quantiles gave the better interval score. "
           "The diffusion fit had a large error on the tuning dates and produced intervals too wide to be "
           "useful on the held-out dates.")

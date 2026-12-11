@@ -36,6 +36,7 @@ The population of interest comprises recorded scenes at one receiver, each with 
 PORTIA pairs three-second underwater recordings from the Port of Valencia with reports of nearby vessel traffic at the same time.\cite{portia,release} We began with the \MonitoringRecords{} records in its multi-label monitoring benchmark because they include scenes with several vessels. Some recordings appear in more than one benchmark, which allowed us to check whether their annotations agreed on the vessels present and their distances. We excluded conflicting records before dividing the data. Because the publisher's partitions share recording dates, we assigned each complete UTC date to training, tuning or testing. The test therefore asks how well a model transfers to a new day at the receiver.
 
 Within each ten-minute block, we separated the sound an operator could already have heard from the sound we wanted to estimate. We took the first complete recording in each of the first four minutes as a possible earlier reading, then left the fifth minute unused to create a gap. In each of the final five minutes that contained a complete recording, we selected the first one as a target. A block qualified if it supplied all four earlier readings and at least two targets. We selected these windows from timestamps and annotations before examining the target sound levels, so the same later recordings could be used to compare every method.
+In \HeldTrafficChanges{} of the \HeldCount{} held-out cases, the reported vessel count or mix of vessel classes changed between the earlier acoustic reading and the target recording.
 
 \begin{table}[ht]
 \caption{Ten-minute blocks and later target recordings before and after waveform checks.}
@@ -64,11 +65,13 @@ Here $x_\ell$ is a centered frame and $w$ its window. At $f_s=32{,}000$~Hz the b
 
 The hydrophone and the traffic report describe different aspects of the same scene. An earlier acoustic reading measures the combined sound that reached the receiver, while AIS describes the reported vessels nearby when we want to estimate the sound. For each target, we use the traffic report at that time and the reports accompanying the four earlier recording slots. Each report gives the vessel count, the classes present and the nearest reported distance for each class. We distinguish an absent vessel class from an unknown distance or a missing report. The model also receives the time of day and the age of each available acoustic reading. For held-out targets, the measured sound levels are reserved for scoring.
 
+{\setlength{\intextsep}{10pt plus 2pt minus 2pt}
 \begin{figure}[ht]
 \centering\includegraphics[width=.89\linewidth]{figures/example-after-qc.pdf}
 \caption{Selected three-second recordings (top) and reported vessel counts (bottom) in one ten-minute block.}
 \label{fig:block}
 \end{figure}
+}
 
 We start with $\mu(a_t)$, the mean level in each band predicted from the traffic report at the target time. An earlier hydrophone reading can refine that estimate because it measures the sound that actually reached the receiver. We give the reading more weight when it is recent and the reported traffic is similar. We also shift its level by $\delta_{it}=\mu(a_t)-\mu(a_i)$, the change in mean level predicted from the two reports. In Eq.~\ref{eq:anchor}, $C_k$ contains the retained earlier readings and $D_{it}$ measures the mean absolute difference between the two reports after scaling their variables on the training data. Time differences are measured in seconds.
 \begin{equation}
