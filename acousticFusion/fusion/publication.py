@@ -43,7 +43,7 @@ class Publisher:
 def paths_for(stage):
     from .cohort import cohort_files
     if stage=="audit":
-        return list((RESULTS/"audit").glob("*"))+list((ROOT/"manuscript/generated").glob("metadata-*.tex"))+[ROOT/"manuscript/generated/traffic-control.tex"]
+        return list((RESULTS/"audit").glob("*"))
     if stage=="acquire":
         return [RESULTS/"source-inventory.json"]
     if stage=="freeze":
@@ -58,6 +58,6 @@ def paths_for(stage):
         _,work=cohort_files()
         study=RESULTS/"studies"/work.name
         return ([RESULTS/"current.json",RESULTS/"paper-build.json",ROOT/"manuscript/main.tex",ROOT/"manuscript/main.pdf"]
-                +list(study.rglob("*"))+list((ROOT/"manuscript/generated").glob("*"))+
+                +list(study.rglob("*"))+
                 list((ROOT/"manuscript/figures").glob("*")))
     return []

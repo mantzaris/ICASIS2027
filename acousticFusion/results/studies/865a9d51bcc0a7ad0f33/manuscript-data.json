@@ -1,0 +1,26 @@
+{
+  "cohort_sha256": "fff5b1d2ccd1065a92f0fca14b3f3273ae75546ad9b030e8a0e37b6fc41e53cc",
+  "files": {
+    "manuscript/figures/calibration.pdf": "3f4e6ab73684809e58f3c34d73c73c37e76736a3766ff2368655fe2a337cc88e",
+    "manuscript/figures/example-after-qc.pdf": "428d61472634567c21be1ff837e1bdd97f1c25339e4c41981e486b093eedeb4f",
+    "manuscript/figures/main-result.pdf": "000982e67c16c824e31829469f0d818fdc18085e2283364383f3266abe266afc",
+    "manuscript/figures/support-after-qc.pdf": "3fb452a322c49ff783d82b2405e8a7d5d23ad081b54d5f882528a17a26aa097d",
+    "results/audit/audit.json": "85edee8b07b3f2328d6d5d67e9df8a1f4af2a3f98b1b2400c51cbd4ec7cc1c8a",
+    "results/studies/865a9d51bcc0a7ad0f33/decision.json": "144266258cb930524618665bdef3f17f7aafd15d6d674870549b68e0244665ed",
+    "results/studies/865a9d51bcc0a7ad0f33/events.json": "855675817a2108b826538fe7042847b8f50ca9d1a0dfe9add5bbd92413a9e43e",
+    "results/studies/865a9d51bcc0a7ad0f33/gains.json": "64b9c54d1a52b7f453db1008cfd248f51c00ed5e3c00d1ecaeb81316aa03a809",
+    "results/studies/865a9d51bcc0a7ad0f33/outcome-levels.csv": "1408589d7ffd71b507fb9e4b222da33e145d4d3ffd91632962eca5536f3826f5",
+    "results/studies/865a9d51bcc0a7ad0f33/quality-sensitivity.csv": "82a645655244d9e563b23cd723ceea81365b1f84a1b5391dc75e087bfb84253b",
+    "results/studies/865a9d51bcc0a7ad0f33/validation-lock.json": "6dbf9454f34b2cbebf1ae3291f306c2dcf9b9d4b4128134e9a0c4cf7c508ba6b",
+    "results/studies/865a9d51bcc0a7ad0f33/waveform-quality.json": "442da304435f704f3d4f9ec6ec944a133f188895361fb0fb84c069dad6353995"
+  },
+  "inline_blocks": {
+    "cohort-rows": "0b07d304ecaf6f8156945a499fdc79c161ee586e327a0b901092f2f2d4843186",
+    "date-rows": "56c0750460c33152fafccc5cd702f1546ad87a3d446f5f915d682d2d544a5ba5",
+    "gain-rows": "fec5f817ec1990a3bd6ec6efee84c98a47277d8479bbd6e20e07b694c43e9c3f",
+    "measurements": "30bf97b978434ddc52bf84954d9c4ff22d2bf7cb194b848a31718efa63c87245",
+    "score-rows": "d870c61f1a87015f99b10dd009424c06840576e7002ff63d622aef96ed83d965"
+  },
+  "study": "865a9d51bcc0a7ad0f33",
+  "table_sha256": "0eba5a603b1ff4cb657b307f06b684254476d5b0ac8bf65670ae3c3e858bb92e"
+}

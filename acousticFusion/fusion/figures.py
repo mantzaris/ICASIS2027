@@ -207,43 +207,15 @@ def render_results():
     write_rows(out/"example.csv",ex); example(ex,"example-after-qc")
     calibration_figure(records(out/"calibration.csv"), records(out/"reliability.csv"))
     table=records(out/"table.csv")
-    gen=ROOT/"manuscript/generated";gen.mkdir(parents=True,exist_ok=True)
-    lines = [r"\setlength{\tabcolsep}{4.4pt}",
-             r"\begin{tabular}{@{}lrrrrrrr@{}}\toprule",
-             r" & \multicolumn{3}{c}{WIS (dB)} & $\Delta_{\rm row}$ & \multicolumn{2}{c}{80\% coverage (\%)} & Joint \\",
-             r"\cmidrule(lr){2-4}\cmidrule(lr){6-7}",
-             r"Model & 1 clip & 2 clips & 4 clips & (dB) & 63 Hz & 125 Hz & Brier \\ \midrule"]
-    for row in table:
-        scores = [f'{float(row[key]):.3f}' for key in ("wis1","wis2","wis4","gain1")]
-        scores += [f'{100*float(row[key]):.1f}' for key in ("coverage63","coverage125")]
-        scores += [f'{float(row["brier"]):.3f}']
-        lines.append(NAMES[row["arm"]]+" & "+" & ".join(scores)+r" \\")
-    (gen/"results-table.tex").write_text("\n".join(lines+[r"\bottomrule\end{tabular}"])+"\n")
-    g=gains["G1"]
-    result=load(out/"decision.json")
-    effect=g["mean"]
-    claim=(f"At one earlier recording, adding traffic reduced WIS by {effect:.3f} dB."
-           if effect>0 else f"At one earlier recording, adding traffic changed WIS by {-effect:+.3f} dB. "
-           "The directional prediction of a reduction was unsupported on these dates.")
-    text=[claim, f'The lowest observed one-clip WIS belonged to {NAMES[result["best_observed_one_clip_arm"]].lower()}.',
-          f'Against the validation-selected {NAMES[result["validation_comparator"]].lower()}, the comparator-minus-flow WIS was '
-          f'{result["comparator_minus_flow_wis"]:.3f} dB. The corresponding Brier difference was {result["comparator_minus_flow_brier"]:.3f}.',
-          ("The fused flow met all four prespecified conditions for a consistent advantage on these dates."
-           if result["consistent_flow_advantage"] else "The fused flow did not meet all four prespecified conditions for a consistent advantage on these dates."),
-          f'Removing both traffic-adjustment terms changed WIS by {result["unadjusted_minus_adjusted_wis"]:+.3f} dB relative to the full flow.']
-    for key,label in (("outage","Hiding the traffic feed"),("wrong_time","Shifting the traffic panel")):
-        stats=result["paired_controls"].get(key)
-        if stats:
-            text.append(f'{label} changed the one-clip WIS by {stats["wis_change"]:+.3f} dB on {stats["targets"]} matched targets.')
-    (gen/"finding-text.tex").write_text(" ".join(text)+"\n")
-    from .paper_text import paper_text
-    paper_text(gen, out, cohort, gains, result, table, lock, validation_gain)
-    tracked = [gen/name for name in ("results-table.tex","measured.tex","finding-text.tex")]
-    tracked += [gen/(name+".tex") for name in ("cohort-table","qc-text","abstract-result","primary-results",
-               "control-results","calibration-results","discussion-result","waveform-results","daily-results","date-results","level-shift","model-results","gain-comparisons")]
-    tracked += [FIG/(name+".pdf") for name in ("main-result","support-after-qc","example-after-qc","calibration")]
+    from .paper_text import block_hashes, study_blocks, update_manuscript
+    blocks = study_blocks(out, cohort, gains, load(out/"decision.json"), table, lock, validation_gain, NAMES)
+    update_manuscript(ROOT/"manuscript/main.tex", blocks)
+    tracked = [FIG/(name+".pdf") for name in ("main-result","support-after-qc","example-after-qc","calibration")]
     tracked += [out/name for name in ("validation-lock.json","gains.json","quality-sensitivity.csv","decision.json",
                                       "outcome-levels.csv","events.json","waveform-quality.json")]
     tracked.append(RESULTS/"audit/audit.json")
-    save(gen/"receipt.json",{"study":out.name,"cohort_sha256":file_hash(RESULTS/"cohort/frozen.json"),
-         "table_sha256":file_hash(out/"table.csv"),"files":{str(p.relative_to(ROOT)):file_hash(p) for p in tracked}})
+    save(out/"manuscript-data.json", {
+        "study": out.name, "cohort_sha256": file_hash(RESULTS/"cohort/frozen.json"),
+        "table_sha256": file_hash(out/"table.csv"), "inline_blocks": block_hashes(blocks),
+        "files": {str(p.relative_to(ROOT)): file_hash(p) for p in tracked},
+    })

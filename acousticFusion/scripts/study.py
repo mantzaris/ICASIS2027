@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
 """PORTIA study entry point; the hardware launcher is mandatory for numerical stages."""
 import argparse
-import contextlib
 import fcntl
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from zipfile import ZipFile
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
@@ -36,26 +37,46 @@ def audit():
     metadata_report()
 
 
+def feasibility_pdf(summary, destination):
+    """Typeset an incomplete cohort's support without replacing the completed study."""
+    folder = ROOT/"manuscript"
+    preamble = (folder/"main.tex").read_text().split(r"\begin{document}", 1)[0]
+    body = (r"\begin{document}\maketitle\section*{Cohort feasibility}" + "\n" + summary + "\n"
+            r"\begin{figure}[ht]\centering\includegraphics[width=.93\linewidth]{figures/support.pdf}"
+            r"\caption{Candidate targets and blocks from the manifest audit.}\end{figure}\end{document}")
+    with tempfile.TemporaryDirectory(dir=RUN) as directory:
+        source = Path(directory)/"feasibility.tex"
+        source.write_text(preamble + body)
+        subprocess.run(["pdflatex", "-halt-on-error", "-interaction=nonstopmode",
+                        "-output-directory=" + directory, source], cwd=folder, check=True, stdout=subprocess.DEVNULL)
+        shutil.copyfile(source.with_suffix(".pdf"), destination)
+
+
 def build_paper():
     folder=ROOT/"manuscript"
     build=folder/"build"
     build.mkdir(exist_ok=True)
-    empirical = (folder/"generated/measured.tex").is_file() and not (folder/"generated/insufficient.tex").is_file()
-    if empirical:
-        study_id=load(RESULTS/"current.json")["study"]
-        out=RESULTS/"studies"/study_id
-        receipt=load(folder/"generated/receipt.json")
-        table_sha=file_hash(out/"table.csv")
-        if (receipt["study"]!=study_id or receipt["cohort_sha256"]!=file_hash(RESULTS/"cohort/frozen.json")
-                or receipt["table_sha256"]!=table_sha or load(out/"reconciliation.json")["table_sha256"]!=table_sha
-                or any(file_hash(ROOT/name)!=sha for name,sha in receipt["files"].items())):
-            raise ValueError("Regenerate the reconciled table and figures for the current cohort before typesetting.")
+    from fusion.paper_text import block_hashes, data_blocks
+    study_id = load(RESULTS/"current.json")["study"]
+    out = RESULTS/"studies"/study_id
+    receipt = load(out/"manuscript-data.json")
+    table_sha = file_hash(out/"table.csv")
+    source = (folder/"main.tex").read_text()
+    if (receipt["study"] != study_id or receipt["cohort_sha256"] != file_hash(RESULTS/"cohort/frozen.json")
+            or receipt["table_sha256"] != table_sha or load(out/"reconciliation.json")["table_sha256"] != table_sha
+            or receipt["inline_blocks"] != block_hashes(data_blocks(source))
+            or any(file_hash(ROOT/name) != sha for name, sha in receipt["files"].items())):
+        raise ValueError("Regenerate the measured values, tables and figures for the current cohort before typesetting.")
+    template_zip = folder/"vendor/icasis-latex.zip"
+    with ZipFile(template_zip) as package:
+        for name in ("spie.cls", "spiebib.bst"):
+            if (folder/name).read_bytes() != package.read("spie-proceedings-style/" + name):
+                raise ValueError(f"{name} differs from the official ICASIS LaTeX template")
     subprocess.run(["latexmk","-gg","-pdf","-interaction=nonstopmode","-halt-on-error",
                     "-file-line-error","-outdir=build","main.tex"],cwd=folder,check=True,stdout=subprocess.DEVNULL)
-    metadata=subprocess.check_output(["pdfinfo","build/main.pdf"],cwd=folder,text=True)
-    import re
+    metadata=subprocess.check_output(["pdfinfo","-f","1","-l","6","build/main.pdf"],cwd=folder,text=True)
     log=(build/"main.log").read_text(errors="replace")
-    if not re.search(r"Pages:\s+6\b",metadata) or "(A4)" not in metadata:
+    if not re.search(r"Pages:\s+6\b",metadata) or len(re.findall(r"^Page\s+\d+ size:.*\(A4\)$", metadata, re.M)) != 6:
         raise ValueError("The manuscript must be six pages including references on A4.\n"+metadata)
     if re.search(r"(?:Citation|Reference) .+ undefined|undefined references|Overfull \\[hv]box",log):
         raise ValueError("Unresolved reference or overfull box in manuscript/build/main.log")
@@ -64,8 +85,8 @@ def build_paper():
         raise ValueError("Nonembedded font in paper")
     shutil.copyfile(build/"main.pdf",folder/"main.pdf")
     save(RESULTS/"paper-build.json",{"sha256":file_hash(folder/"main.pdf"),"pages":6,"paper":"A4",
-         "embedded_fonts":len(fonts),"has_held_out_results":empirical,
-         "template_zip_sha256":file_hash(folder/"vendor/icasis-latex.zip")})
+         "embedded_fonts":len(fonts),"has_held_out_results":True,
+         "template_zip_sha256":file_hash(template_zip)})
 
 
 def status(detail=False):
@@ -147,21 +168,23 @@ def pipeline(args):
         if stage == "freeze":
             cohort,_ = cohort_files()
             training_days = {b["day"] for b in cohort["blocks"] if cohort["partition"][b["day"]]=="train"}
-            marker=ROOT/"manuscript/generated/insufficient.tex"
+            marker=RESULTS/"cohort/feasibility.md"
             if min(cohort["targets"].values())==0 or len(training_days)<3:
                 totals=cohort["targets"]
                 marker.parent.mkdir(parents=True,exist_ok=True)
-                marker.write_text(
-                    f"Waveform verification retained {totals['train']} training targets on {len(training_days)} training dates, "
-                    f"{totals['validation']} validation targets and {totals['test']} held-out targets. "
-                    "These counts do not support the prespecified date cross-fitting and held-out comparison.\n")
+                summary = (f"Waveform verification retained {totals['train']} training targets on {len(training_days)} training dates, "
+                           f"{totals['validation']} validation targets and {totals['test']} held-out targets. "
+                           "These counts do not support the prespecified date cross-fitting and held-out comparison.")
+                marker.write_text("# Port of Valencia cohort feasibility\n\n" + summary + "\n")
                 run([script,"metadata-figures"])
-                run([script,"paper"])
+                feasibility_pdf(summary, marker.with_suffix(".pdf"))
                 if publisher:
-                    publisher.checkpoint("insufficient-cohort",[marker,ROOT/"manuscript/main.pdf",RESULTS/"paper-build.json"],
-                                         "Delivered waveform attrition and the feasibility manuscript.")
+                    publisher.checkpoint("insufficient-cohort", [marker, marker.with_suffix(".pdf"), RESULTS/"cohort/frozen.json",
+                                         RESULTS/"audit/dates.csv", ROOT/"manuscript/figures/support.pdf"],
+                                         "Recorded the feasibility draft and date support for the incomplete cohort.")
                 return
             marker.unlink(missing_ok=True)
+            marker.with_suffix(".pdf").unlink(missing_ok=True)
     study = RESULTS/"studies"/load(RESULTS/"current.json")["study"]
     aggregate = file_hash(study/"table.csv")
     paper = file_hash(ROOT/"manuscript/main.pdf")

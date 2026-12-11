@@ -1,8 +1,10 @@
 {
+  "compared_files": 16,
   "frozen_study_commit": "22cf8dfaf5cc4e108983a0818e54b1519b9c84ac",
-  "gain_comparisons_sha256": "4d5871d3d1a819bf2d8415a529dbb67556493c99ad81c3184582e084ec4b6cb3",
-  "paper_sha256": "b836f298fc1d648712a0dadcfd09dac59e65791cceb5177a8f78d4f286b3e2c3",
-  "rendered_inputs_checked": 15,
+  "inline_data_blocks": 5,
+  "main_tex_sha256": "3097c32ff4e56f60027ad40678d761ca6f582763cce33e9ef15edcc51bf7993f",
+  "manuscript_data_sha256": "53d513ae9a584bebcf6076f93c6e41f6c9bae104011f3f8133c9930e79c1f96e",
+  "paper_sha256": "4949562ecf7fc6a0f1fd1366d8c0c7fc64a8b3702e3ea579c85565afb0a50f1a",
   "repeated_stages": [
     "render",
     "paper"

@@ -12,6 +12,17 @@ Replacing the real traffic panel with a mistimed panel increased the fused model
 
 The final score, table and manuscript were regenerated. An isolated main archive reproduced the paper, its main results tables and all four figures in PDF, SVG and PNG. [Clean rebuild](results/studies/865a9d51bcc0a7ad0f33/portable-rebuild.json) · [GPU timing and peak memory](results/studies/865a9d51bcc0a7ad0f33/execution.json) · [Progress notes](PROGRESS.md)
 
+## Build the manuscript from its LaTeX sources
+
+Edit the paper in manuscript/main.tex and its bibliography in manuscript/references.bib. The complete source set consists of these two files, the conference's spie.cls and spiebib.bst, and three PDFs under figures/ named support-after-qc.pdf, example-after-qc.pdf and main-result.pdf. Keep the same relative paths when copying the seven files to another directory. With pdfLaTeX, BibTeX and latexmk installed, run the following from the project root.
+
+~~~bash
+cd manuscript
+latexmk -pdf -halt-on-error main.tex
+~~~
+
+This builds main.pdf directly from the seven files. All prose, equations, captions and table definitions are in main.tex. The optional study renderer refreshes only the measured macros and table rows between the marked comments. The paper uses the official SPIE proceedings class and bibliography style with the single-column text area centered on A4. [ICASIS submission instructions](https://icasis.org/Sub.html) · [Official A4 specifications](https://icasis.org/file/ProcSPIETemplate_A4.pdf)
+
 ## Workstation run
 
 Use the original project directory and the Thunderbolt-connected NVIDIA RTX 5000 Ada Generation. The CUDA launcher selects the physical GPU by UUID, even when the laptop GPU has the first visible device ordinal. The workstation has a Python environment with PyTorch 2.10.0+cu128, NumPy and Matplotlib at the path below. The paper uses latexmk, BibTeX, Poppler and the included official SPIE class. The source is confined to acousticFusion on main.
@@ -66,7 +77,7 @@ From the acousticFusion directory of a clone, the following commands read the co
 /home/meow/venvs/venv/bin/python scripts/verify_export.py
 ~~~
 
-The last command repeats this check in a clean Git archive of main, excluding generated figures, LaTeX fragments and the manuscript PDF before the build. It compares the regenerated files with the committed outputs. The full workstation command above reacquires data and fits the models. Add the optional flag `--publish` to that command to commit and push compact milestones to the configured ICASIS2027 main branch.
+The last command starts with a clean Git archive of main, clears the inline numerical data, and regenerates the figures and PDF from the committed study outputs. It compares the regenerated files with the published versions. It also builds the seven manuscript source files in an empty directory and checks that they produce the same PDF. The full workstation command above reacquires data and fits the models. Add the optional flag `--publish` to that command to commit and push compact milestones to the configured ICASIS2027 main branch.
 
 ## Empirical outputs and scope
 
@@ -74,5 +85,5 @@ The last command repeats this check in a clean Git archive of main, excluding ge
 * results/cohort/frozen.json identifies usable context and target slots, attrition reasons, nested masks, missing-feed blocks, wrong-time donors and the preselected demonstration target. Dates, blocks, donors and all model settings precede evaluation of held-out levels. All source-specific numerical inputs are explicitly allocated on the selected GPU.
 * runs/study contains code- and cohort-keyed fit checkpoints, profiling traces and local tensor prediction shards. The portable per-target files are under results/studies. Training separates context and outcome stores. Prediction reads the held-out context store. Scoring opens the outcome store and checks denominators, source suppression and invariance to a held-out outcome permutation. The three optimization seeds contribute three scores per target for the fitted models. The persistence arm has a single fixed training residual distribution per budget.
 * results/studies contains the small publication tables, daily scores, coverage and widths, joint-event diagnostics, matched control differences, hardware records and the independent aggregation check. The summary of gains includes the daily values, leave-one-date-out and leave-one-consecutive-run-out means. The scoring stage reconstructs measured figures from the locked models and saved predictions. The reconciliation stage independently reads the exported per-target forecasts and rejoins labels before rebuilding the table. The final pipeline repeats scoring, reconciliation, rendering and the LaTeX build.
-* manuscript/main.tex and manuscript/main.pdf are the paper. The generated LaTeX fragments and figures draw their numbers from the saved forecasts and score tables. The paper build checks the A4 page count, embedded fonts, unresolved references and typesetting overflows.
+* manuscript/main.tex and manuscript/main.pdf are the paper. The inline measured values, table rows and figures draw their numbers from the saved forecasts and score tables. The study build checks the official class and bibliography style, all six A4 pages, font embedding, references and typesetting overflows.
 * The repository ignores native WAVs, model checkpoints, sampled tensors, traces and build scratch. Commit the small results and manuscript on main after checking the status and sizes of staged files. Source and results have the same acousticFusion prefix. Key execution decisions and outstanding dependencies are in PROGRESS.md.

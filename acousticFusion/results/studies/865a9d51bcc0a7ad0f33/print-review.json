@@ -2,6 +2,8 @@
   "abstract_and_conclusion_match_supplied_text": true,
   "abstract_words_from_pdf": 171,
   "all_pages_visually_reviewed": true,
+  "bibtex_warning": "No volume deposited for the early online PORTIA descriptor (10.1038/s41597-026-08384-9).",
+  "class_and_bst_match_conference_archive": true,
   "embedded_fonts": 22,
   "findings": {
     "abstract": 1,
@@ -16,10 +18,49 @@
     "traffic_changes": "page 2, Section 2 before Table 1"
   },
   "grayscale_main_comparison_reviewed": true,
+  "keywords": 6,
   "pages": 6,
-  "paper_sha256": "b836f298fc1d648712a0dadcfd09dac59e65791cceb5177a8f78d4f286b3e2c3",
+  "paper_sha256": "4949562ecf7fc6a0f1fd1366d8c0c7fc64a8b3702e3ea579c85565afb0a50f1a",
   "paper_size": "A4",
   "pdf_author": "Alexander V. Mantzaris and James H. Korris",
+  "raster_ink_margins_mm_at_288dpi": [
+    {
+      "bottom": 52.83,
+      "left": 19.31,
+      "right": 19.14,
+      "top": 26.63
+    },
+    {
+      "bottom": 59.27,
+      "left": 19.31,
+      "right": 19.31,
+      "top": 26.11
+    },
+    {
+      "bottom": 49.57,
+      "left": 19.31,
+      "right": 19.4,
+      "top": 26.11
+    },
+    {
+      "bottom": 50.01,
+      "left": 19.31,
+      "right": 19.4,
+      "top": 26.37
+    },
+    {
+      "bottom": 52.92,
+      "left": 19.31,
+      "right": 19.14,
+      "top": 26.37
+    },
+    {
+      "bottom": 54.33,
+      "left": 19.31,
+      "right": 19.14,
+      "top": 26.37
+    }
+  ],
   "rasterizer": "pdftoppm -r 110 -png",
   "references": 9,
   "rendered_affiliations": {
@@ -31,11 +72,13 @@
     "b": "James H. Korris"
   },
   "reviewed_page_png_sha256": {
-    "page-1.png": "033637a9876ac05e625292eb3890321259cf72b967505cb1d8aac88ca1617bf6",
-    "page-2.png": "126a4cbe6df923d4fd9f7bb5ad74d8b011c41a7079c08c2fe260c2df0e75cb30",
-    "page-3.png": "25ce35ed5e054192327d775132e7120dfef12ffdb0df97f7627f82ba20ebe35b",
-    "page-4.png": "2bd5d36d6d568b078643ab3f7f0e69051c74ec29ea07f9bf9ed51c2df2d3ef37",
-    "page-5.png": "f887c53cef0e68bfca651db006628ae58a9eb253258cb551df49d198c46ac442",
-    "page-6.png": "5ec14dbe2388577e060ea5a4663f7e0e449cfcbf5073baacba974687c6cc3af3"
-  }
+    "page-1.png": "417d18726c1cb6c4d43f69f118dd7bbc7706c119b8280d4dc9acced966abf6e8",
+    "page-2.png": "63192056eb6917970e699939d45cfdafe11c23c18429c1f297d747dc1a20b2ce",
+    "page-3.png": "66c4b2d2d780f123ad315f261fd4628720459de0d79fd906f95493251624a3b2",
+    "page-4.png": "9144a20b0e4585ff7ccc8dc1d1f53f27207c77dc17e41453aa69e2f53957c0db",
+    "page-5.png": "fd6d0eabac5da30f23d19836b0a29e36cf62ddefedddd6ac845c0aa9d363b89e",
+    "page-6.png": "bc95ccc9fb89b5f16603110ae87f01e128ecaa664cdb3620549e32df24e4e102"
+  },
+  "standalone_source_files": 7,
+  "text_and_pagination_match_commit": "cda7825e61fcbeb78ace074fe969460023f42309"
 }

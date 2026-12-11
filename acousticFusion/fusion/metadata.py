@@ -4,7 +4,7 @@ from collections import Counter
 from pathlib import Path
 from plan.audit_portia_blocks import CASE_STUDY_DATES, CLASSES, PRIMARY, read_archives, recording_start
 from .cohort import PARTITION, schedule
-from .storage import DATA, RESULTS, ROOT, candidates, key, load, save
+from .storage import DATA, RESULTS, candidates, key, load, save
 
 
 def write_rows(path, rows):
@@ -58,21 +58,6 @@ def metadata_report():
                             else "selected target" if name==example else "other later"})
     write_rows(RESULTS/"audit/example.csv",rows)
     test = [r for r in daily if r["partition"]=="test"]
-    from datetime import date
-    columns = ("blocks","targets","multiple","outage_targets","wrong_time_targets")
-    tex_rows = [" & ".join([date.fromisoformat(row["day"]).strftime("%b %d")] +
-                           [str(row[c]) for c in columns]) + r" \\" for row in test]
-    tex_rows.append(r"\midrule " + " & ".join(["Total"]+[str(sum(r[c] for r in test)) for c in columns])+r" \\")
-    destination = ROOT/"manuscript/generated/metadata-rows.tex"
-    destination.parent.mkdir(parents=True,exist_ok=True)
-    header = [r"\begin{tabular}{@{}lrrrrr@{}}\toprule",
-              r"Date in 2025 & Blocks & Targets & Multiple vessels & Outage & Wrong time\\\midrule"]
-    destination.write_text("\n".join(header+tex_rows+[r"\bottomrule\end{tabular}"])+"\n")
-    (destination.parent/"traffic-control.tex").write_text(
-        f"Among the {len(mapping['wrong_time_donors'])} matched targets, reassignment changes the vessel count "
-        f"or class indicators in the target row for {sum(changes.values())}. Considering all five rows changes "
-        f"at least one of those annotations for {sum(changes_any.values())} panels. These counts omit distance "
-        "changes, so a panel with unchanged count and class can still differ in reported vessel range.\n")
     save(RESULTS/"audit/control-support.json",{"status":"before_waveform_qc",
          "test_targets":len(testids),"test_blocks":sum(r["blocks"] for r in test),
          "outage_blocks":len(mapping["outage_blocks"]),"outage_targets":sum(r["outage_targets"] for r in test),
