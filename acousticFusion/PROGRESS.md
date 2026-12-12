@@ -129,3 +129,17 @@ The seven-file LaTeX source bundle and a clean archive of manuscript commit 4dc5
 Saved the review of main_2.tex as manuscript/main_2_reviewed.tex and manuscript/main_2_reviewed.pdf. Applied the two supplied paragraphs after Equation 3 and Table 2 first and compiled that six-page reference layout. Checked the monitoring records and selected WAVs, the eight training, two validation and five test dates, the interval scores and the missing or mistimed traffic controls against the frozen study. The complete text of Section 5, all three equations, all four tables and all three figures match the editorial draft.
 
 Inspected all six A4 pages of the reviewed PDF. The sections, tables, figures and equations fall on the same pages as in the two-paragraph reference layout. All nine references appear on page 6 and all cross-references resolve. A clean build from the reviewed source, bibliography, conference styles and three cited figures reproduced PDF SHA-256 9dbc9600d5060e6c0398aaf8478b88e45b57174b3916cba43a2b94e725f370ed.
+
+## 2026-12-11 | Paired generation and manuscript archive
+
+Promoted the reviewed editorial source to manuscript/main.tex. The abstract now describes drawing plausible pairs of recorded levels at 63 and 125 Hz. Section 4 explains how residual pairs drawn from the conditional flow give an interval for each band and the probability of exceeding both thresholds. The seventh keyword is “conditional generative modeling.”
+
+Archived the three original source/PDF pairs in manuscript/previous/ before editing. These SHA-256 values matched before and after archiving. Each archived source also rebuilt its own PDF byte for byte using the relative links to the shared bibliography, SPIE class, bibliography style and figures.
+
+| Archived version | Source SHA-256 | PDF SHA-256 |
+| --- | --- | --- |
+| main | 4bf5a4f00476ecb12f1540cf3868acdb937232f1018b0f728f6c8c6f5f332749 | 342b49adc0b1490c4335e8fe37665395208fecfe56872c9784306a121b077133 |
+| main_2 | aa2149127a2a8a4e61174e09da19f3ebc6297a3f236c4001e60d46f0b75fa449 | 23ebf8c4530a64fd2f5d049a7e6cd4f8b8a50285454e4409e4ef219c4b9e008c |
+| main_2_reviewed | 5bd92c8b12c25e2de189df39dccec42ac018b5730e508985ff56376af1408c26 | 9dbc9600d5060e6c0398aaf8478b88e45b57174b3916cba43a2b94e725f370ed |
+
+Clean-built and inspected manuscript/main.pdf. Page 1 shows the revised abstract, seven keywords and both authors. Page 4 shows the paired-draw explanation and the four alternatives with the diffusion citation. The paper occupies six A4 pages, with four tables, three figures, nine references and resolved cross-references. A build from the seven standalone source files reproduced the active PDF SHA-256 06168c2ca3de4112fc11667d1194d7aa7a990ff97e6e56c733a879d81d09403a.
