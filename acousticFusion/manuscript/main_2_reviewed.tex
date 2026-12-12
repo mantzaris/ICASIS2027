@@ -1,0 +1,234 @@
+% Official ICASIS distribution, spie-proceedings-style, with its A4 option.
+\documentclass[a4paper]{spie}
+\usepackage{amsmath,amssymb,booktabs,graphicx}
+\usepackage[hidelinks]{hyperref}
+\renewcommand{\baselinestretch}{1.0}
+\pdftrailerid{}
+\pdfinfoomitdate=1
+\pdfpagewidth=\paperwidth
+\pdfpageheight=\paperheight
+% Center the class's 6.75-inch text area on the conference's A4 sheet.
+\setlength{\oddsidemargin}{\dimexpr(\paperwidth-\textwidth)/2-1in\relax}
+\setlength{\evensidemargin}{\oddsidemargin}
+\pagestyle{empty}
+\hypersetup{pdftitle={Does Fusion of Sparse Acoustic Recordings and Vessel Traffic Reports Improve Underwater Noise Estimates?},pdfauthor={Alexander V. Mantzaris and James H. Korris}}
+\title{Does Fusion of Sparse Acoustic Recordings and Vessel Traffic Reports Improve Underwater Noise Estimates?}
+\author[a]{Alexander V. Mantzaris}
+\author[b]{James H. Korris}
+\affil[a]{Department of Statistics and Data Science, University of Central Florida, Orlando, Florida, USA}
+\affil[b]{Creative Technologies Inc.}
+% BEGIN STUDY DATA: measurements
+\newcommand{\MonitoringRecords}{34,996}
+\newcommand{\ForecastDraws}{4,096}
+\newcommand{\HeldCount}{741}
+\newcommand{\HeldTrafficChanges}{559}
+\newcommand{\TestDays}{5}
+\newcommand{\GainInt}{-0.181}
+\newcommand{\JointEvents}{52}
+\newcommand{\PeakEventCount}{47}
+\newcommand{\PeakEventDate}{May 30}
+\newcommand{\MethodCount}{eight}
+\newcommand{\TestDaysWord}{five}
+\newcommand{\TuningDaysWord}{two}
+\newcommand{\PrimaryPenaltyPct}{10.2}
+\newcommand{\VerifiedClips}{6,568}
+\newcommand{\EndpointClips}{5,431}
+\newcommand{\EndpointSamplesPct}{0.14}
+\newcommand{\TuningGainMagnitude}{0.047}
+\newcommand{\TestGainMagnitude}{0.395}
+\newcommand{\AcousticIntervalWidth}{20.12}
+\newcommand{\FusedIntervalWidth}{14.53}
+\newcommand{\AcousticCoveragePct}{68.1}
+\newcommand{\FusedCoveragePct}{48.8}
+\newcommand{\PrimaryGain}{-0.395}
+\newcommand{\TargetClearGain}{-0.270}
+\newcommand{\PairClearGain}{+0.015}
+\newcommand{\TargetClearCount}{393}
+\newcommand{\PairClearCount}{213}
+\newcommand{\PairClearDaysWord}{five}
+\newcommand{\DatesFavoringAcoustics}{four}
+\newcommand{\MaskCountWord}{four}
+\newcommand{\WrongTimeCount}{733}
+\newcommand{\OutageCount}{361}
+\newcommand{\TestMedianLow}{-54.7}
+\newcommand{\TestMedianHigh}{-53.3}
+\newcommand{\TuningMedianLow}{-47.4}
+\newcommand{\TuningMedianHigh}{-44.8}
+% END STUDY DATA: measurements
+\begin{document}
+\maketitle
+\begin{abstract}
+Intermittent hydrophone recordings result in incomplete underwater noise data. Here we examine if ship traffic reports from the Automatic Identification System (AIS) can be used to model the noise a port hydrophone would record during these gaps. Our approach uses recent recorded sound levels combined with AIS data to estimate levels in two low-frequency bands. To test the value of AIS data, we construct a second estimate using sound levels only and compare both estimates to the same later recording. We evaluated \MethodCount{} approaches at the Port of Valencia using one, two or four earlier recordings. With one earlier recording, adding AIS helped slightly on tuning dates but worsened the forecast score by \PrimaryPenaltyPct\% across \TestDaysWord{} test dates. The two models scored nearly alike for pairs in which neither recording reached a digital amplitude limit. Across the held-out recordings, the acoustic-only model had the best average score at every sampling budget.
+\end{abstract}
+\keywords{Underwater acoustics, sensor data fusion, automatic identification system, port noise, probabilistic forecasting, hydrophones}
+
+\section{Introduction}
+Consider a monitoring station with only one valid acoustic reading in the last ten minutes. Each hydrophone recording aggregates sound from all local sources. The AIS inputs used here are the vessel count, the classes present and the nearest reported distance for each class. To what degree can ship traffic reports improve predictions of the total underwater noise received at the hydrophone when an earlier reading is available?
+
+Ship traffic has been shown to be well correlated with ambient noise. For example, Bassett et al. analyzed AIS and hydrophone data over a year long period to estimate vessel noise levels in Admiralty Inlet.\cite{bassett} Rogers, Wales and Means combined acoustics and traffic with environmental measurements to predict ambient sound field with a large array.\cite{rogers} Rovinelli et al. compared traffic-sound fields against sound fields measured with monitoring stations.\cite{rovinelli} With this work as motivation, we examine for a \emph{single, recorded acoustic time period}, what predictive advantage traffic reports provide? Scoring of predictions on the same test wave form allows assessment of prediction improvement using traffic data in accordance with the acoustic sampling policy.
+
+We present two comparisons. First, we refit the same conditional model once with AIS omitted and once with earlier audio omitted. We also investigate predicting recorded sound levels with an earlier acoustic residual as traffic reports change. Our expectation is that adding AIS to one earlier recording will decrease the weighted interval score (WIS). We also wish to see if use of AIS decreases WIS even further as acoustic readings become more sparse. Second, we compare the fused generator to persistence, direct quantiles, a bivariate Student distribution, and conditional diffusion. To outperform the simpler model selected on validation, the fused model must lower WIS overall and after each single-date omission, lower the joint-event Brier score, and increase the coverage error of the 80\% predictive interval by at most five percentage points in each band.
+
+The target population consists of recorded scenes at one receiver with at least one AIS-reported vessel. Extending the result to arbitrary minutes at this port would require knowing when the recorder was active and how clips were selected.
+
+\clearpage
+\section{Recordings and vessel reports at the Port of Valencia}
+PORTIA provides pairs of 3-second underwater sound files recorded in the Port of Valencia with contemporaneous records of vessel traffic in the vicinity.\cite{portia,release} To begin, we screened the \MonitoringRecords{} records in its multi-label monitoring dataset, which contains recordings with multiple vessels. Files can be included in more than one database, so we assessed consistency of vessel types and distances across datasets. Records with inconsistency were omitted from the dataset prior to splitting. As the published splits share common dates of recording, we grouped training, validation and test sets by complete UTC dates. The test dates were therefore new to the model.
+
+Within each ten-minute block, the first complete recording in each of the first four minutes served as a potential input. The fifth minute was left unused to separate the earlier recordings from the targets. In each of the final five minutes that contained a complete recording, the first such recording served as a target. Each eligible block supplied four earlier recordings and at least two targets. Selection was performed prior to the inspection of the target sound levels, and every method was evaluated against the same target recordings.
+In \HeldTrafficChanges{} of the \HeldCount{} held-out cases, the reported number and/or type of vessels had changed between the earlier recording and the target recording.
+
+\begin{table}[ht]
+\caption{Ten-minute blocks and later target recordings before and after waveform checks.}
+\label{tab:cohort}\centering\small
+\begin{tabular}{@{}llrrrr@{}}\toprule
+ & & \multicolumn{2}{c}{Candidates} & \multicolumn{2}{c}{After waveform QC}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Partition & UTC dates in 2025 & Blocks & Targets & Blocks & Targets\\ \midrule
+% BEGIN STUDY DATA: cohort-rows
+Training & May 16--23 & 463 & 2,125 & 463 & 2,125 \\
+Validation & May 27--28 & 139 & 654 & 139 & 654 \\
+Held out & May 29--30, June 9--10 and 12 & 160 & 741 & 160 & 741 \\
+% END STUDY DATA: cohort-rows
+\bottomrule\end{tabular}
+\end{table}
+
+\begin{figure}[ht]
+\centering\includegraphics[width=.93\linewidth]{figures/support-after-qc.pdf}
+\caption{Target recordings (bars) and eligible blocks (markers) by date. Black ticks show totals after waveform checks. Crosses mark dates with zero eligible blocks.}
+\label{fig:support}
+\end{figure}
+
+We verified the \VerifiedClips{} selected WAV files. All fulfilled the format and duration criteria, and no two recordings had the same audio samples on the hydrophone channel used for the study. At least one sample reached a digital limit in \EndpointClips{} clips, while only \EndpointSamplesPct\% of all samples reached a limit. The primary analysis kept all recordings. For the sensitivity comparisons, we selected whole target recordings that avoided both digital limits, then pairs in which both the earlier and target recordings avoided the limits.
+
+
+\clearpage
+\enlargethispage{-2pt}
+\section{Estimating low-frequency noise from~sound~and~vessel~reports}
+For each recording we measure the sound level in bands centered near 63 and 125 Hz, in line with the European Union directive on marine noise measurement.\cite{eu} Estimating both levels together allows comparison of whether levels in both bands are increased in any given recording. Measurements are made using the first channel of each recording at its original gain, with levels expressed relative to digital full scale (FS). We subtracted the mean from each of five one-second frames with 50\% overlap, applied a periodic Hann window, and averaged the frame power spectra before summing power in each band.
+\begin{equation}
+ \widehat S_j=\frac{c_j\sum_{\ell=1}^{5}|\mathrm{FFT}(w x_\ell)_j|^2}
+ {5f_s\sum_n w_n^2},\qquad
+ y_b=10\log_{10}\max\!\left(10^{-12},\,\frac{\sum_j L_{bj}\widehat S_j}{1\,\mathrm{FS}^2}\right).
+ \label{eq:level}
+\end{equation}
+Here $x_\ell$ is a centered frame and $w$ its window. At $f_s=32{,}000$~Hz the bins are 1~Hz apart. The one-sided factor $c_j$ is 1 at DC and Nyquist and 2 elsewhere. $L_{bj}$ is the overlap in Hz of bin $j$ with the band bounded by $f_b10^{\pm0.05}$, where $f_b=10^{1.8}$ or $10^{2.1}$~Hz. The resulting levels describe the sound as recorded by this receiver. Converting them to absolute sound pressure would require a calibration for the recording system.
+
+The hydrophone and traffic reports describe different components of the same scene. An earlier acoustic measure records the sound heard at the receiver. AIS reports vessel information, which the fused model uses to estimate sound levels. For each target we use the report for that time and the reports for the 4 previous recording slots. Each of these reports gives the vessel count, classes present and nearest reported distance for each class. An absent vessel class is different from an unknown distance or a missing report. The model is also given the time of day and the age of the available acoustic readings. The sound recorded at each held-out target was reserved for scoring.
+
+{\setlength{\intextsep}{9pt plus 2pt minus 2pt}
+\begin{figure}[ht]
+\centering\includegraphics[width=.89\linewidth]{figures/example-after-qc.pdf}
+\caption{Selected three-second recordings (top) and reported vessel counts (bottom) in one ten-minute block.}
+\label{fig:block}
+\end{figure}
+}
+
+We start with $\mu(a_t)$, the mean level in each band predicted from the traffic report at the target time. An earlier hydrophone reading can refine that estimate because it measures the sound that actually reached the receiver. We give the reading more weight when it is recent and the reported traffic is similar. We also shift its level by $\delta_{it}=\mu(a_t)-\mu(a_i)$, the change in mean level predicted from the two reports. In Eq.~\ref{eq:anchor}, $C_k$ contains the retained earlier readings and $D_{it}$ measures the mean absolute difference between the two reports after scaling their variables on the training data. Time differences are measured in seconds.
+\begin{equation}
+ w_{it}=\exp[-(t-t_i)/240-D_{it}],\qquad
+ b_t=\frac{\mu(a_t)+\sum_{i\in C_k} w_{it}(y_i+\delta_{it})}
+                 {1+\sum_{i\in C_k} w_{it}} .
+ \label{eq:anchor}
+\end{equation}
+If either report is missing, we set $D_{it}$ and $\delta_{it}$ to zero. A missing target report uses the training-weighted mean as its starting value. To test whether the adjustment itself helps, we also fit a model that receives the same traffic reports with $D_{it}$ and $\delta_{it}$ set to zero throughout.
+
+We estimate $\mu$ with a ridge-regularized additive regression that uses vessel counts, distances, classes and missing-data indicators. When constructing inputs for a training date, we fit the regression and its scaling on other groups of training dates. We then refit them on all training dates before applying them to the tuning and test recordings.
+
+\section{Predictors and paired scoring}
+We evaluated forecasts using either one, two, or four historic recordings for a single target recording. Within each block, the single clip forecast utilizes a recording available to the other two forecasts. Adding a clip increases the sample size and can make the most recent available reading younger. If the added clip is older than the latest reading already available, the age of that reading stays the same.
+
+The fused model uses a normalizing flow to generate plausible pairs of sound levels around the estimate in Eq.~\ref{eq:anchor}.\cite{durkan} We fit matched versions using sound alone, AIS alone, and both sources with the traffic adjustment removed. These comparisons show what each source and the adjustment contribute. We also compare the flow with four alternatives: carrying the latest reading forward, predicting quantiles directly, fitting a bivariate Student $t$ distribution, and generating levels by conditional diffusion.\cite{ddim}
+
+To balance the fit, training dates, blocks within training dates and targets within blocks were randomly selected to minimize the impact of dates with excessive recordings. Models that included AIS data had simulated failures of the traffic data feed. We trained on eight dates and used two separate validation dates for early stopping and hyperparameter selection. Model settings and event thresholds were subsequently locked, and performance was evaluated on five test dates. Evaluation scores for the fitted models are based on mean performance across three training seeds, with \ForecastDraws{} paired draws for each simulated forecast.
+
+
+A useful forecast gives both a central estimate and a range that reflects how uncertain that estimate is. The weighted interval score penalizes error in the median, unnecessarily wide intervals and observations that fall outside an interval.\cite{wis} Lower scores indicate better forecasts. Here $q_{.5}$ is the median, $[l_\alpha,u_\alpha]$ are the central 50\%, 80\% and 90\% intervals for $\alpha=.5,.2,.1$, respectively, and $[z]_+=\max(z,0)$.
+\begin{equation}
+ \mathrm{WIS}(y)=\frac{\tfrac12|y-q_{.5}|+
+ \sum_{\alpha\in\{.5,.2,.1\}}\!\left\{\tfrac{\alpha}{2}(u_\alpha-l_\alpha)
+       +[l_\alpha-y]_+ +[y-u_\alpha]_+\right\}}{3.5}.
+ \label{eq:wis}
+\end{equation}
+We average WIS over the two bands in each target, then over targets within blocks and blocks within dates. The final mean gives each date equal weight. For the primary one-clip comparison, AIS gain is acoustic-only WIS minus fused WIS. A positive gain favors adding traffic reports to acoustic readings. The Brier score evaluates the predicted probability that both bands exceed their respective training 75th percentiles in the same recording.
+
+\begin{table}[ht]
+\caption{Held-out forecasts for \HeldCount\ targets on \TestDays\ dates. Lower WIS and Brier scores are better. At one clip, $\Delta_{\rm row}$ is acoustic-only WIS minus the row's WIS. The fused row gives the primary AIS gain. Coverage and Brier use one clip.}
+\label{tab:results}\centering\small
+\setlength{\tabcolsep}{4.4pt}
+\begin{tabular}{@{}lrrrrrrr@{}}\toprule
+ & \multicolumn{3}{c}{WIS (dB)} & $\Delta_{\rm row}$ & \multicolumn{2}{c}{80\% coverage (\%)} & Joint \\
+\cmidrule(lr){2-4}\cmidrule(lr){6-7}
+Model & 1 clip & 2 clips & 4 clips & (dB) & 63 Hz & 125 Hz & Brier \\ \midrule
+% BEGIN STUDY DATA: score-rows
+Persistence & 3.933 & 3.989 & 3.918 & -0.067 & 82.0 & 81.4 & 0.052 \\
+Audio-only flow & 3.866 & 3.516 & 3.207 & 0.000 & 74.4 & 68.1 & 0.043 \\
+AIS-only flow & 4.860 & 4.860 & 4.860 & -0.994 & 60.3 & 46.4 & 0.067 \\
+Direct quantiles & 4.198 & 3.867 & 3.582 & -0.333 & 69.5 & 53.2 & 0.060 \\
+Student-t & 4.014 & 3.646 & 3.318 & -0.149 & 71.9 & 64.7 & 0.062 \\
+Fused flow & 4.260 & 3.828 & 3.421 & -0.395 & 59.5 & 48.8 & 0.056 \\
+Flow without adjustment & 4.203 & 3.766 & 3.389 & -0.337 & 59.2 & 47.7 & 0.052 \\
+Diffusion & 324.664 & 316.923 & 353.835 & -320.798 & 81.9 & 78.4 & 0.080 \\
+% END STUDY DATA: score-rows
+\bottomrule\end{tabular}
+\end{table}
+
+The acoustic-only flow had the lowest WIS at all three sampling budgets. With one earlier clip, persistence had a slightly higher WIS, and its 80\% intervals covered about four in five observations in both bands. Removing the traffic adjustment slightly improved the fused model at all three budgets. The fused flow had a lower joint-event Brier score than direct quantile prediction. Direct quantile prediction had the lower one-clip WIS. The diffusion fit had a large tuning error and produced intervals too wide to be useful on the held-out dates.
+
+A mistimed traffic report worsened the fitted model's average score on the \WrongTimeCount{} eligible targets. On the \OutageCount{} targets used to simulate a feed outage, masking the traffic report itself improved the model's average score. Thus report timing was of importance to the fitted model, despite the sound model out-performing it in score comparisons.
+
+\section{What vessel reports added on new recording dates}
+Averaged across the \TuningDaysWord{} dates used for model tuning, adding AIS improved the one-clip weighted interval score by \TuningGainMagnitude~dB. Across the \TestDaysWord{} held-out dates, it worsened the score by \TestGainMagnitude~dB (\PrimaryPenaltyPct\%). The same reversal occurred with two and four earlier readings (Table~\ref{tab:gain-comparisons}A). We had expected traffic reports to be most useful when only one acoustic reading was available. That was the setting in which adding traffic carried the largest observed penalty.
+
+\begin{table}[!ht]
+\caption{AIS gain (acoustic-only WIS minus fused WIS, dB). Positive values favor fusion.}
+\label{tab:gain-comparisons}\centering\small
+\setlength{\tabcolsep}{3.8pt}
+\begin{tabular}{@{}rrr@{\hspace{1.8em}}lrrrr@{}}\toprule
+\multicolumn{3}{@{}l}{\textbf{A. Full cohorts}} & \multicolumn{5}{l@{}}{\textbf{B. One-clip held-out comparisons}}\\
+\cmidrule(r){1-3}\cmidrule(l){4-8}
+Clips & Validation & Held out & Included recordings & Targets & Blocks & Dates & Gain\\ \midrule
+% BEGIN STUDY DATA: gain-rows
+1 & $+0.047$ & $-0.395$ & All targets (primary) & 741 & 160 & 5 & $-0.395$ \\
+2 & $+0.076$ & $-0.312$ & Target avoids limits & 393 & 147 & 5 & $-0.270$ \\
+4 & $+0.053$ & $-0.214$ & Both clips avoid limits & 213 & 76 & 5 & $+0.015$ \\
+% END STUDY DATA: gain-rows
+\bottomrule\end{tabular}
+\end{table}
+
+At 125~Hz, adding traffic narrowed the nominal 80\% interval from \AcousticIntervalWidth{} to \FusedIntervalWidth~dB, while the fraction of observations it covered fell from \AcousticCoveragePct\% to \FusedCoveragePct\%. The fused model thus gave a more confident forecast while missing more than half of the measured levels.
+
+The size of the one-clip difference depended on which recordings were included. The AIS gain was $\PrimaryGain$~dB for all \HeldCount{} targets and $\TargetClearGain$~dB for the \TargetClearCount{} whose target recording avoided both digital limits. When both the earlier and target recordings had to avoid the limits, the gain was $\PairClearGain$~dB for \PairClearCount{} pairs across all \PairClearDaysWord{} dates (Table~\ref{tab:gain-comparisons}B). The models scored nearly alike in this selected group. The restriction also changes which blocks contribute and how they are weighted, so this comparison cannot establish that clipping caused the change or that the models are equivalent. An operator learns whether the target reached a limit only after it has been recorded.
+
+\begin{figure}[!ht]
+\centering\includegraphics[width=\linewidth]{figures/main-result.pdf}
+\caption{AIS gains by date and budget (A). The held-out one-minus-four-clip gain contrast is $\GainInt$~dB. For one preselected target (B), contours enclose 50\%, 80\% and 95\% of forecast mass. Dotted lines mark the training thresholds.}
+\label{fig:main}
+\end{figure}
+With one earlier recording, \DatesFavoringAcoustics{} of the \TestDaysWord{} test dates favored the acoustic-only model. The overall comparison continued to favor acoustics alone after omitting any single date or any consecutive run of dates (Table~\ref{tab:influence}). The same direction appeared under all \MaskCountWord{} prespecified ways of selecting the earlier clip.
+
+\begin{table}[!ht]
+\caption{One-clip AIS gain (dB). Run omissions appear on the first date of each run. Of the \JointEvents\ joint high-noise events (\emph{Both high}), \PeakEventCount\ occurred on \PeakEventDate.}
+\label{tab:influence}\centering\small
+\begin{tabular}{@{}lrrrrr@{}}\toprule
+UTC date & Targets & Both high & Gain on date & Omit date & Omit run\\ \midrule
+% BEGIN STUDY DATA: date-rows
+May 29 & 149 & 1 & $-0.133$ & $-0.460$ & $-0.562$ \\
+May 30 & 235 & 47 & $-0.154$ & $-0.455$ &  \\
+Jun 09 & 135 & 1 & $-0.783$ & $-0.298$ & $-0.400$ \\
+Jun 10 & 173 & 2 & $+0.010$ & $-0.496$ &  \\
+Jun 12 & 49 & 1 & $-0.912$ & $-0.265$ & $-0.265$ \\
+% END STUDY DATA: date-rows
+\bottomrule\end{tabular}
+\end{table}
+
+At 63 and 125~Hz, median recorded levels were lower on test dates ($\TestMedianLow$ and $\TestMedianHigh$~dB re FS) than on tuning dates ($\TuningMedianLow$ and $\TuningMedianHigh$~dB re FS). This shift may help explain the reversal, but the sound field and the recording chain could both contribute and the experiment does not establish the cause.
+
+\section{What this means for port noise monitoring}
+We investigated the incremental value of a vessel traffic report at the target time given an earlier hydrophone recording. In Valencia, the model utilizing solely recent acoustic readings produced the best overall forecast of recorded noise levels relative to predictions incorporating traffic reports, even with only one available previous audio clip. A hydrophone reading captures the combined sound reaching the receiver from local sources, including contributions a vessel traffic report cannot capture. Therefore, for this station, recent acoustic readings can be used to estimate noise levels during gaps in recording.
+
+Other ports can evaluate the incremental value of traffic reports in a similar manner. During more dynamic days, recording stations can evaluate two sound level estimates for a given period, one using recent acoustic readings and the second additionally incorporating a traffic report for the target time. Comparing these estimate variations to that recorded by the hydrophone will indicate which of the two estimates is more accurate as well as the frequency at which the actual value falls within that predicted range. This provides the user with a site-specific gauge of how useful the traffic reports are likely to be.
+
+\bibliographystyle{spiebib}
+\bibliography{references}
+\end{document}

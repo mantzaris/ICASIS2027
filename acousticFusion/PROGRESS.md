@@ -123,3 +123,9 @@ A clean archive of the published manuscript commit c75b8efe9764c25b6761276bb2524
 Set the printed title and PDF metadata to “Does Fusion of Sparse Acoustic Recordings and Vessel Traffic Reports Improve Underwater Noise Estimates?” and inspected the two-line title on page 1. Compared the six A4 pages with the preceding PDF. The only visible change was the title. All nine references resolved, and the repeated manuscript build reproduced the PDF byte for byte.
 
 The seven-file LaTeX source bundle and a clean archive of manuscript commit 4dc533ecac948fb6d0d538e59080950e3e5ae129 each reproduced the reviewed PDF byte for byte.
+
+## 2026-12-11 | Scientific review of the editorial draft
+
+Saved the review of main_2.tex as manuscript/main_2_reviewed.tex and manuscript/main_2_reviewed.pdf. Applied the two supplied paragraphs after Equation 3 and Table 2 first and compiled that six-page reference layout. Checked the monitoring records and selected WAVs, the eight training, two validation and five test dates, the interval scores and the missing or mistimed traffic controls against the frozen study. The complete text of Section 5, all three equations, all four tables and all three figures match the editorial draft.
+
+Inspected all six A4 pages of the reviewed PDF. The sections, tables, figures and equations fall on the same pages as in the two-paragraph reference layout. All nine references appear on page 6 and all cross-references resolve. A clean build from the reviewed source, bibliography, conference styles and three cited figures reproduced PDF SHA-256 9dbc9600d5060e6c0398aaf8478b88e45b57174b3916cba43a2b94e725f370ed.
