@@ -11,8 +11,8 @@
 \setlength{\oddsidemargin}{\dimexpr(\paperwidth-\textwidth)/2-1in\relax}
 \setlength{\evensidemargin}{\oddsidemargin}
 \pagestyle{empty}
-\hypersetup{pdftitle={Does Fusion of Sparse Acoustic Recordings and Vessel Traffic Reports Improve Underwater Noise Estimates?},pdfauthor={Alexander V. Mantzaris and James H. Korris}}
-\title{Does Fusion of Sparse Acoustic Recordings and Vessel Traffic Reports Improve Underwater Noise Estimates?}
+\hypersetup{pdftitle={Does fusion of sparse acoustic recordings and vessel traffic reports improve underwater noise estimates?},pdfauthor={Alexander V. Mantzaris and James H. Korris}}
+\title{Does fusion of sparse acoustic recordings and vessel traffic reports improve underwater noise estimates?}
 \author[a]{Alexander V. Mantzaris}
 \author[b]{James H. Korris}
 \affil[a]{Department of Statistics and Data Science, University of Central Florida, Orlando, Florida, USA}
@@ -207,6 +207,7 @@ The size of the one-clip difference depended on which recordings were included. 
 \end{figure}
 With one earlier recording, \DatesFavoringAcoustics{} of the \TestDaysWord{} test dates favored the acoustic-only model. The overall comparison continued to favor acoustics alone after omitting any single date or any consecutive run of dates (Table~\ref{tab:influence}). The same direction appeared under all \MaskCountWord{} prespecified ways of selecting the earlier clip.
 
+{\setlength{\intextsep}{9pt plus 2pt minus 2pt}
 \begin{table}[!ht]
 \caption{One-clip AIS gain (dB). Run omissions appear on the first date of each run. Of the \JointEvents\ joint high-noise events (\emph{Both high}), \PeakEventCount\ occurred on \PeakEventDate.}
 \label{tab:influence}\centering\small
@@ -221,6 +222,7 @@ Jun 12 & 49 & 1 & $-0.912$ & $-0.265$ & $-0.265$ \\
 % END STUDY DATA: date-rows
 \bottomrule\end{tabular}
 \end{table}
+}
 
 At 63 and 125~Hz, median recorded levels were lower on test dates ($\TestMedianLow$ and $\TestMedianHigh$~dB re FS) than on tuning dates ($\TuningMedianLow$ and $\TuningMedianHigh$~dB re FS). This shift may help explain the reversal, but the sound field and the recording chain could both contribute and the experiment does not establish the cause.
 
@@ -228,6 +230,8 @@ At 63 and 125~Hz, median recorded levels were lower on test dates ($\TestMedianL
 We investigated the incremental value of a vessel traffic report at the target time given an earlier hydrophone recording. In Valencia, the model utilizing solely recent acoustic readings produced the best overall forecast of recorded noise levels relative to predictions incorporating traffic reports, even with only one available previous audio clip. A hydrophone reading captures the combined sound reaching the receiver from local sources, including contributions a vessel traffic report cannot capture. Therefore, for this station, recent acoustic readings can be used to estimate noise levels during gaps in recording.
 
 Other ports can evaluate the incremental value of traffic reports in a similar manner. During more dynamic days, recording stations can evaluate two sound level estimates for a given period, one using recent acoustic readings and the second additionally incorporating a traffic report for the target time. Comparing these estimate variations to that recorded by the hydrophone will indicate which of the two estimates is more accurate as well as the frequency at which the actual value falls within that predicted range. This provides the user with a site-specific gauge of how useful the traffic reports are likely to be.
+
+\noindent\textbf{AI use disclosure.} Codex of OpenAI was used to assist in the data processing, simulations and experiment orchestration. It helped with the manuscript draft and the authors have edited/reviewed the submission.
 
 \bibliographystyle{spiebib}
 \bibliography{references}

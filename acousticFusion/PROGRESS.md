@@ -143,3 +143,9 @@ Archived the three original source/PDF pairs in manuscript/previous/ before edit
 | main_2_reviewed | 5bd92c8b12c25e2de189df39dccec42ac018b5730e508985ff56376af1408c26 | 9dbc9600d5060e6c0398aaf8478b88e45b57174b3916cba43a2b94e725f370ed |
 
 Clean-built and inspected manuscript/main.pdf. Page 1 shows the revised abstract, seven keywords and both authors. Page 4 shows the paired-draw explanation and the four alternatives with the diffusion citation. The paper occupies six A4 pages, with four tables, three figures, nine references and resolved cross-references. A build from the seven standalone source files reproduced the active PDF SHA-256 06168c2ca3de4112fc11667d1194d7aa7a990ff97e6e56c733a879d81d09403a.
+
+## 2026-12-11 | ICASIS submission package
+
+Set the printed title and PDF metadata to sentence case. The authors’ AI use disclosure appears verbatim after Section 6 and before the references on page 6. Reduced the space around Table 4 to accommodate the disclosure at the existing type size. Inspected all six A4 pages. The four tables, three figures and nine references appear on their original pages.
+
+The submission archive at manuscript/ICASIS2027-Valencia-acoustic-fusion-submission.zip contains the active main.tex and main.pdf, references.bib, spie.cls, spiebib.bst and the three cited PDF figures. Verified all eight entries against the active files. After extracting the archive and removing its PDF, a clean LaTeX build reproduced the included PDF byte for byte. PDF SHA-256 `14c20efa4fdcf12cf846507a8aec677d9c1c54f4bbefe83345430758c463f684`. ZIP SHA-256 `484a432824ad67011dec602e6f38e11931f25d3680e86c805bb2a3fbe4921a38`.
