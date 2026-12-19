@@ -15,17 +15,17 @@ from torch import nn
 
 def require_ada():
     if __package__:
-        from .on_ada import DEVICE_NAME, DEVICE_UUID
+        from .on_ada import selected_uuid
     else:
-        from on_ada import DEVICE_NAME, DEVICE_UUID
+        from on_ada import selected_uuid
 
-    if os.environ.get("CUDA_VISIBLE_DEVICES") != DEVICE_UUID:
+    if os.environ.get("CUDA_VISIBLE_DEVICES") != selected_uuid():
         raise RuntimeError("Start the study through plan/on_ada.py.")
     if not torch.cuda.is_available() or torch.cuda.device_count() != 1:
-        raise RuntimeError("The Ada must be the only visible CUDA device.")
+        raise RuntimeError("The selected GPU must be the only visible CUDA device.")
     device = torch.device("cuda:0")
-    if torch.cuda.get_device_name(device) != DEVICE_NAME:
-        raise RuntimeError("Logical cuda:0 must be the workstation RTX 5000 Ada.")
+    if f"GPU-{torch.cuda.get_device_properties(device).uuid}" != selected_uuid():
+        raise RuntimeError("Logical cuda:0 must match the selected physical UUID.")
     return device
 
 
@@ -50,7 +50,7 @@ class PortiaBands(nn.Module):
 
     def forward(self, signal):
         if signal.device != self.window.device or not signal.is_cuda or not signal.is_floating_point():
-            raise ValueError("Expected floating-point samples in full-scale units on the Ada.")
+            raise ValueError("Expected floating-point samples in full-scale units on the selected GPU.")
         if signal.ndim != 2 or signal.shape[-1] != 3 * self.rate:
             raise ValueError("Expected [batch, 96000] at 32 kHz.")
         frames = signal.to(torch.float64).unfold(-1, self.rate, self.rate // 2)

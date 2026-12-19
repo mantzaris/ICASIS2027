@@ -30,7 +30,7 @@ def collect_receipts():
     if any(s not in hardware for s in stages):
         raise ValueError("Missing GPU-stage timing receipt")
     save(out/"execution.json", {
-        "gpu": hardware["fit"]["gpu"], "uuid": hardware["fit"]["uuid"], "connection": "Thunderbolt",
+        "gpu": hardware["fit"]["gpu"], "uuid": hardware["fit"]["uuid"], "connection": hardware["fit"]["connection"],
         "torch": hardware["fit"]["torch"], "cuda": hardware["fit"]["cuda"], "stages": hardware,
         "sum_scientific_stage_wall_seconds": sum(hardware[s]["wall_seconds"] for s in stages),
         "peak_torch_allocated_bytes": max(hardware[s]["peak_allocated_bytes"] for s in stages),

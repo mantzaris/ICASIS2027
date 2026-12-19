@@ -8,7 +8,7 @@ from contextlib import contextmanager, nullcontext
 import torch
 from plan.audit_portia_blocks import ARCHIVES, CLASSES, DISTANCES, PRIMARY, read_archives, recording_start
 from plan.fusion_kernels import PortiaBands, require_ada
-from plan.on_ada import DEVICE_UUID
+from plan.on_ada import DEVICE_UUID, selected_uuid
 from .archive import CACHE, LEDGER
 from .cohort import PARTITION, cohort_files, qc_dir
 from .storage import DATA, RUN, file_hash, load, save, seal, tensor_save, verified
@@ -39,8 +39,8 @@ def measured(path, name):
                 _PEAKS[-1][i] = max(_PEAKS[-1][i], nested_peak[i])
     end.record()
     torch.cuda.synchronize()
-    save(path, {"stage": name, "gpu": torch.cuda.get_device_name(device), "uuid": DEVICE_UUID,
-                "connection": "Thunderbolt eGPU", "torch": str(torch.__version__), "cuda": torch.version.cuda,
+    save(path, {"stage": name, "gpu": torch.cuda.get_device_name(device), "uuid": selected_uuid(),
+                "connection": "Thunderbolt eGPU" if selected_uuid() == DEVICE_UUID else "unspecified", "torch": str(torch.__version__), "cuda": torch.version.cuda,
                 "wall_seconds": time.monotonic() - wall, "cuda_ms": start.elapsed_time(end),
                 "peak_allocated_bytes": nested_peak[0], "peak_reserved_bytes": nested_peak[1]})
 

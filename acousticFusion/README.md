@@ -2,6 +2,8 @@
 
 This project tests the incremental value of vessel traffic summaries when only one, two or four earlier hydrophone recordings are available. The numerical target is the joint digital level in the nominal 63 and 125 Hz bands at the time of a withheld three-second recording. The held-out set comprises 741 targets in 160 disjoint ten-minute blocks on five dates. Scores weight dates equally, then blocks within dates and targets within blocks. The outcome is a digital recording level in dB re full scale.
 
+**Continuing the study on another GPU?** The collaborator guide covers selecting your RTX, using the 21 published checkpoints immediately, acquiring the selected WAVs, and refitting from raw data. [Collaborator setup and worked commands](COLLABORATOR.md)
+
 ## Findings on validation and held-out dates
 
 Gain is acoustic-only weighted interval score (WIS) minus fused WIS. With one, two and four earlier clips, gains from adding AIS were +0.047, +0.076 and +0.053 dB over two validation dates. On five held-out dates they reversed to −0.395, −0.312 and −0.214 dB. The acoustic-only flow had the lowest WIS at every held-out budget. Adding AIS increased the primary one-clip WIS from 3.866 to 4.260 dB, a 10.2% worsening. With two clips the scores were 3.516 and 3.828 dB, and with four they were 3.207 and 3.421 dB. One-clip fusion helped on one of five dates. Every leave-one-date and leave-one-consecutive-run comparison favored acoustics alone. [Six-page paper](manuscript/main.pdf) · [Eight-arm results table](results/studies/865a9d51bcc0a7ad0f33/table.csv) · [Paired daily gains](results/studies/865a9d51bcc0a7ad0f33/gains.json)
@@ -23,7 +25,7 @@ latexmk -pdf -halt-on-error main.tex
 
 This builds main.pdf directly from the seven files. All prose, equations, captions and table definitions are in main.tex. The optional study renderer refreshes only the measured macros and table rows between the marked comments. The paper uses the official SPIE proceedings class and bibliography style with the single-column text area centered on A4. [ICASIS submission instructions](https://icasis.org/Sub.html) · [Official A4 specifications](https://icasis.org/file/ProcSPIETemplate_A4.pdf)
 
-## Workstation run
+## Original workstation run
 
 Use the original project directory and the Thunderbolt-connected NVIDIA RTX 5000 Ada Generation. The CUDA launcher selects the physical GPU by UUID, even when the laptop GPU has the first visible device ordinal. The workstation has a Python environment with PyTorch 2.10.0+cu128, NumPy and Matplotlib at the path below. The paper uses latexmk, BibTeX, Poppler and the included official SPIE class. The source is confined to acousticFusion on main.
 
@@ -42,7 +44,7 @@ python3 scripts/study.py status --detail
 
 ## Data
 
-The three small public benchmark ZIPs and general metadata are under data. The UID list comes from the verified PORTIA v2 manifests. The acquisition command fetches only the selected 6,568 members. It reads the public split ZIP64 directory, validates exact HTTP ranges and checks each member's byte length and CRC. It closes the inventory only after all candidate IDs are accounted for. Cached files must match their SHA-256 receipts. The verified WAVs occupy 10,088,736,992 bytes locally. Every file has four 32-bit PCM channels, a 32 kHz sample rate and 96,000 frames. Network access to Zenodo is required for the remote range reader.
+The three small public benchmark ZIPs and general metadata are under data. The UID list comes from the verified PORTIA v2 manifests. The acquisition command fetches only the selected 6,568 members. It uses the bundled member index from the public split ZIP64 directory, validates exact HTTP ranges and checks each member's byte length and CRC. It closes the inventory only after all candidate IDs are accounted for. Cached files must match their SHA-256 receipts. The verified WAVs occupy 10,088,736,992 bytes locally. Every file has four 32-bit PCM channels, a 32 kHz sample rate and 96,000 frames. Network access to Zenodo is required for the remote range reader.
 
 ~~~bash
 python3 scripts/study.py acquire
@@ -86,4 +88,4 @@ The last command starts with a clean Git archive of main, clears the inline nume
 * runs/study contains code- and cohort-keyed fit checkpoints, profiling traces and local tensor prediction shards. The portable per-target files are under results/studies. Training separates context and outcome stores. Prediction reads the held-out context store. Scoring opens the outcome store and checks denominators, source suppression and invariance to a held-out outcome permutation. The three optimization seeds contribute three scores per target for the fitted models. The persistence arm has a single fixed training residual distribution per budget.
 * results/studies contains the small publication tables, daily scores, coverage and widths, joint-event diagnostics, matched control differences, hardware records and the independent aggregation check. The summary of gains includes the daily values, leave-one-date-out and leave-one-consecutive-run-out means. The scoring stage reconstructs measured figures from the locked models and saved predictions. The reconciliation stage independently reads the exported per-target forecasts and rejoins labels before rebuilding the table. The final pipeline repeats scoring, reconciliation, rendering and the LaTeX build.
 * manuscript/main.tex and manuscript/main.pdf are the paper. The inline measured values, table rows and figures draw their numbers from the saved forecasts and score tables. The study build checks the official class and bibliography style, all six A4 pages, font embedding, references and typesetting overflows.
-* The repository ignores native WAVs, model checkpoints, sampled tensors, traces and build scratch. Commit the small results and manuscript on main after checking the status and sizes of staged files. Source and results have the same acousticFusion prefix. Key execution decisions and outstanding dependencies are in PROGRESS.md.
+* The repository tracks the validation-selected inference weights and held-out contexts in the published study’s pretrained directory. Native WAVs, local training and optimizer checkpoints, sampled tensors, traces and build scratch are ignored. Commit the small results and manuscript on main after checking the status and sizes of staged files. Source and results have the same acousticFusion prefix. Key execution decisions and outstanding dependencies are in PROGRESS.md.

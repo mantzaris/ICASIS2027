@@ -1,5 +1,7 @@
 """Retrieve specific PORTIA v2 ZIP64 members from Zenodo or verified local split parts."""
 import io
+import json
+import lzma
 import struct
 import zipfile
 import zlib
@@ -157,8 +159,13 @@ def acquire(args):
     if verified(index_path):
         index = load(index_path)
     else:
-        parts = Parts(args.parts_dir)
-        index = directory_entries(parts, set(names))
+        raw = lzma.decompress((DATA / "selected-audio-index.json.xz").read_bytes())
+        if digest(raw) != "69a4c50a4e399d3dddcdf114dab43b601063f712e1e61856be49cac217e1a6ae":
+            raise ValueError("Published PORTIA member index checksum mismatch")
+        index = json.loads(raw)
+        if set(index) != set(names):
+            parts = Parts(args.parts_dir)
+            index = directory_entries(parts, set(names))
         save(index_path, index)
         seal(index_path)
     records = {}

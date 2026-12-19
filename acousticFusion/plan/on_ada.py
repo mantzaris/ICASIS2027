@@ -1,4 +1,4 @@
-"""Run a Python study stage after verifying this workstation's RTX 5000 Ada."""
+"""Run a Python study stage after verifying the selected physical NVIDIA GPU."""
 
 import argparse
 import csv
@@ -16,25 +16,31 @@ DEVICE_UUID = "GPU-10d1f16f-9e79-08bb-b2ba-3353c04422cf"
 DEVICE_NAME = "NVIDIA RTX 5000 Ada Generation"
 
 
+def selected_uuid():
+    """Use the study workstation unless the caller explicitly selects a physical GPU."""
+    return os.environ.get("ACOUSTIC_FUSION_GPU", DEVICE_UUID)
+
+
 def check_device():
+    selected = selected_uuid()
     os.environ["CUDA_DEVICE_ORDER"] = "PCI_BUS_ID"
-    os.environ["CUDA_VISIBLE_DEVICES"] = DEVICE_UUID
+    os.environ["CUDA_VISIBLE_DEVICES"] = selected
     fields = "name,uuid,memory.total,driver_version,pci.bus_id"
     result = subprocess.run(
-        ["nvidia-smi", "-i", DEVICE_UUID, "--query-gpu=" + fields,
+        ["nvidia-smi", "-i", selected, "--query-gpu=" + fields,
          "--format=csv,noheader,nounits"],
         capture_output=True, text=True, timeout=20,
     )
     if result.returncode:
         detail = (result.stderr or result.stdout).strip()
-        raise RuntimeError(f"nvidia-smi cannot access the selected Ada. {detail}")
+        raise RuntimeError(f"nvidia-smi cannot access the selected GPU ({selected}). {detail}")
     rows = list(csv.reader(result.stdout.strip().splitlines(), skipinitialspace=True))
     if len(rows) != 1 or len(rows[0]) != 5:
         raise RuntimeError("Expected exactly one NVIDIA device record from nvidia-smi.")
     name, uuid, memory_mib, driver, bus = (value.strip() for value in rows[0])
-    if (name, uuid) != (DEVICE_NAME, DEVICE_UUID):
+    if uuid != selected or (uuid == DEVICE_UUID and name != DEVICE_NAME):
         raise RuntimeError(f"Unexpected physical GPU: {name} ({uuid}).")
-    if not 30 * 1024 <= int(memory_mib) <= 33 * 1024:
+    if uuid == DEVICE_UUID and not 30 * 1024 <= int(memory_mib) <= 33 * 1024:
         raise RuntimeError(f"Unexpected physical memory size: {memory_mib} MiB.")
 
     import torch
@@ -43,9 +49,11 @@ def check_device():
         raise RuntimeError("CUDA-enabled PyTorch must see exactly one usable GPU.")
     device = torch.device("cuda:0")
     props = torch.cuda.get_device_properties(device)
-    if props.name != DEVICE_NAME or not 30 * 2**30 <= props.total_memory <= 33 * 2**30:
+    if props.name != name or f"GPU-{props.uuid}" != uuid:
         raise RuntimeError(f"PyTorch selected an unexpected device: {props}.")
-    # All numerical arrays, including the probe inputs, are born on the Ada.
+    if uuid == DEVICE_UUID and not 30 * 2**30 <= props.total_memory <= 33 * 2**30:
+        raise RuntimeError(f"Unexpected CUDA-visible memory on the original Ada: {props.total_memory} bytes.")
+    # All numerical arrays, including the probe inputs, are created on the selected GPU.
     torch.cuda.reset_peak_memory_stats(device)
     started = time.perf_counter()
     indices = torch.arange(1024, device=device, dtype=torch.float32)
@@ -108,7 +116,7 @@ def main():
         if args.receipt:
             save_receipt(args.receipt, payload)
     except (ImportError, OSError, RuntimeError, ValueError, subprocess.SubprocessError) as error:
-        print(f"Ada preflight failed: {error}", file=sys.stderr)
+        print(f"CUDA preflight failed: {error}", file=sys.stderr)
         return 2
     print(payload, file=sys.stderr, flush=True)
     if args.script is not None:
