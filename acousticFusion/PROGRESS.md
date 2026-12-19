@@ -159,3 +159,7 @@ Included the compressed PORTIA member index to enable offline WAV import. A fres
 ## 2026-12-19 | Original training state and split release
 
 Published the original final optimizer checkpoints and best weights for every one of the 28 fits, plus all three feature/label pairs. Checked their bytes against the original receipts, target IDs against the frozen cohort, epoch histories against the published optimization records, and the best weights inside each final checkpoint against its corresponding fit. Restored each dedicated training RNG state on the original Ada. Reconstructed the training-only cross-fit preprocessing on that GPU and verified the all-training state tensor for tensor. The artifact inventory distinguishes the saved final-epoch optimizer from the best-validation weights. [Training artifact inventory and loader](results/studies/865a9d51bcc0a7ad0f33/pretrained/README.md)
+
+## 2026-12-19 | Pinned Ubuntu environment
+
+Captured the 39 direct and transitive packages for torch, NumPy and Matplotlib from the original Linux Python 3.12 environment. Tested the RunPod setup script in a new Ubuntu 24.04 virtual environment. It installed from public wheels, passed pip check, and reported PyTorch 2.10.0+cu128, CUDA 12.8, NumPy 2.2.3 and Matplotlib 3.10.0 with working GPU access. Tested the older-image Python 3.12.3 bootstrap separately. Documented the system dependencies for scientific stages, headless plotting, and optional TeX. [System requirements](SYSTEM_REQUIREMENTS.md)
