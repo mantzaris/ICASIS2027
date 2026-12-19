@@ -6,16 +6,37 @@ import os
 import tempfile
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-RUN = ROOT / "runs"
+from .workspace import ENVIRONMENT, ROOT, output_directory
+
+EXPERIMENT = None
+OUTPUT = ROOT
+if ENVIRONMENT in os.environ:
+    OUTPUT = output_directory(os.environ[ENVIRONMENT])
+    config_file = OUTPUT / "experiment.json"
+    if not config_file.is_file():
+        raise ValueError(f"Initialize {OUTPUT} with scripts/experiment.py first")
+    EXPERIMENT = json.loads(config_file.read_text())
+    if EXPERIMENT.get("schema") != 1:
+        raise ValueError("Unrecognized experiment configuration")
+RUN = OUTPUT / "runs"
 DATA = ROOT / "data"
-RESULTS = ROOT / "results"
+RESULTS = OUTPUT / "results"
 CANDIDATES = ROOT / "plan/cross_task_blocks.jsonl"
 BUDGETS = (1, 2, 4)
 MASKS = (17, 29, 43, 71)
 SEEDS = (17, 29, 43)
-ARMS = ("persistence", "audio_flow", "ais_flow", "direct", "student", "fused_flow",
+PUBLISHED_ARMS = ("persistence", "audio_flow", "ais_flow", "direct", "student", "fused_flow",
         "unadjusted_flow", "diffusion")
+
+
+ARMS = PUBLISHED_ARMS
+EXTRA_ARM = EXPERIMENT["arm"] if EXPERIMENT else None
+if EXTRA_ARM:
+    ARMS = (*ARMS, EXTRA_ARM["name"])
+
+
+def source_arm(arm):
+    return EXTRA_ARM["base"] if EXTRA_ARM and arm == EXTRA_ARM["name"] else arm
 
 
 def digest(content):

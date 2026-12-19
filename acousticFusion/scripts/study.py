@@ -14,7 +14,7 @@ from zipfile import ZipFile
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
-from fusion.storage import CANDIDATES,DATA,RESULTS,RUN,code_hash,file_hash,load,prediction_dir,save,seal,verified,selected_ids
+from fusion.storage import CANDIDATES,DATA,EXPERIMENT,EXTRA_ARM,RESULTS,RUN,code_hash,file_hash,load,prediction_dir,save,seal,verified,selected_ids
 from fusion.archive import LEDGER,acquire
 from fusion.cohort import cohort_files,freeze
 from fusion.metadata import metadata_report
@@ -102,8 +102,14 @@ def status(detail=False):
           for k in BUDGETS for m in MASKS for c in (("aligned","outage","wrong_time") if m==17 else ("aligned",))]
     predictions = prediction_dir(work) if work is not None and verified(work/"lock.json") else None
     absent=[j for j in jobs if predictions is None or not verified(predictions/("-".join(map(str,j))+".pt"))]
-    status.update(expected_prediction_shards=len(jobs),completed_prediction_shards=len(jobs)-len(absent),
-                  results_available=work is not None and (RESULTS/"current.json").is_file() and load(RESULTS/"current.json")["study"]==work.name)
+    pointer = RESULTS / "current.json"
+    current = load(pointer)["study"] if pointer.is_file() else None
+    available_ids = {work.name} if work is not None else set()
+    if EXPERIMENT and EXPERIMENT["source"] == "release" and not EXTRA_ARM:
+        available_ids.add(EXPERIMENT["published_study"])
+    status.update(validation_locked=work is not None and verified(work/"lock.json"),
+                  expected_prediction_shards=len(jobs), completed_prediction_shards=len(jobs)-len(absent),
+                  results_available=current in available_ids and (RESULTS/"studies"/current/"table.csv").is_file())
     if detail: status["missing_shards"]=absent
     return status
 
@@ -115,6 +121,21 @@ def run_gpu(stage):
     torch.use_deterministic_algorithms(True)
     torch.backends.cuda.matmul.allow_tf32=False
     torch.backends.cudnn.allow_tf32=False
+    released = EXPERIMENT and EXPERIMENT["source"] == "release"
+    if released and stage == "features":
+        _, work = cohort_files()
+        for part in ("train", "validation", "test"):
+            for role in ("inputs", "labels"):
+                if not verified(work/"features"/part/(role+".pt")):
+                    raise ValueError(f"Missing or changed released tensor: {part}/{role}")
+        print("Verified all six frozen feature and label tensors.")
+        return
+    if released and stage == "fit" and not EXTRA_ARM:
+        _, work = cohort_files()
+        if not verified(work/"lock.json") or file_hash(work/"lock.json") != EXPERIMENT["validation_lock_sha256"]:
+            raise ValueError("Published validation lock differs from the initialized workspace")
+        print("The published validation-selected fits are ready for prediction.")
+        return
     from fusion.measure import signal_qc,features,measured
     from fusion.train import run_fits
     from fusion.forecast import predict
@@ -123,6 +144,9 @@ def run_gpu(stage):
     from fusion.reconcile import reconcile
     actions={"checks":numerical_checks,"signal-qc":signal_qc,"features":features,"fit":run_fits,
              "predict":predict,"score":score,"reconcile":reconcile}
+    if released and EXTRA_ARM:
+        from fusion.extension import fit_extension
+        actions["fit"] = fit_extension
     from fusion.resume import stage_products, reuse_timing, record_timing
     path, products = stage_products(stage)
     if reuse_timing(path, products, stage):
@@ -144,6 +168,20 @@ def pipeline(args):
             publisher.checkpoint(stage,paths_for(stage),note)
     def run(command):
         subprocess.run([sys.executable,*map(str,command)],cwd=ROOT,check=True,env=environment)
+    if EXPERIMENT:
+        run([launcher, "--check", "--receipt", RUN/"preflight/ada.json"])
+        stages = ["checks"]
+        if EXPERIMENT["source"] == "wav":
+            stages.extend(("audit", "acquire", "signal-qc", "freeze", "features"))
+        stages.extend(("fit", "predict", "score", "reconcile", "render"))
+        for stage in stages:
+            command = [launcher, script, stage] if stage in GPU else [script, stage]
+            if stage == "acquire":
+                for option in ("parts_dir", "audio_dir"):
+                    if value := getattr(args, option):
+                        command.extend(("--"+option.replace("_", "-"), value.resolve()))
+            run(command)
+        return
     milestone("start","Resume from the main branch. Large local caches are excluded.")
     command=[sys.executable,str(launcher),"--check","--receipt",str(RUN/"preflight/ada.json")]
     probe=subprocess.run(command,cwd=ROOT,env=environment,text=True,capture_output=True)
@@ -212,6 +250,13 @@ def main():
     os.environ.setdefault("MPLCONFIGDIR",str(RUN/"mpl-cache"))
     os.environ.setdefault("SOURCE_DATE_EPOCH","1796860800")
     os.environ.setdefault("FORCE_SOURCE_DATE","1")
+    if EXPERIMENT:
+        from fusion.workspace import check_workspace
+        check_workspace(args.stage)
+        if args.publish or args.stage == "paper":
+            parser.error("Experiment stages write scientific outputs locally. Build the submitted paper from manuscript/.")
+        if EXPERIMENT["source"] == "release" and args.stage in ("signal-qc", "freeze"):
+            parser.error("This experiment uses the frozen feature release. Initialize with --from-wavs for waveform QC and a new freeze.")
     if args.stage=="all": return pipeline(args)
     if args.stage=="status":
         print(json.dumps(status(args.detail),indent=2)); return

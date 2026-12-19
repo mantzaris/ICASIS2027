@@ -1,5 +1,8 @@
 """Two-band predictive models. Construction and all numerical operations run on the Ada."""
 import math
+import importlib.util
+from functools import lru_cache
+from .storage import EXTRA_ARM, OUTPUT, source_arm
 import torch
 from torch import nn
 from torch.nn import functional as F
@@ -189,7 +192,18 @@ class Diffusion(nn.Module):
         return denoised
 
 
+@lru_cache(maxsize=1)
+def extension_factory():
+    spec = importlib.util.spec_from_file_location("valencia_experiment_model", OUTPUT/"architecture.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.build
+
+
 def model(arm, inputs, width):
+    if EXTRA_ARM and arm == EXTRA_ARM["name"] and EXTRA_ARM.get("module_sha256"):
+        return extension_factory()(inputs, width)
+    arm = source_arm(arm)
     if arm == "direct":
         return Direct(inputs, width)
     if arm == "student":

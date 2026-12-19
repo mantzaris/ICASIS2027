@@ -11,7 +11,7 @@ from .design import grouped_weights, precompute, prepare_states
 from .measure import measured
 from .models import Q, Direct, Diffusion, Student, model
 from .sampling import generator_for, predict_rows, wis
-from .storage import ARMS, BUDGETS, ROOT, SEEDS, code_hash, file_hash, save, seal, tensor_load, tensor_save, verified
+from .storage import ARMS, BUDGETS, EXTRA_ARM, ROOT, SEEDS, code_hash, file_hash, save, seal, tensor_load, tensor_save, verified
 
 FLOW_ARMS = ("audio_flow","ais_flow","fused_flow","unadjusted_flow")
 TUNING_DRAWS = 256
@@ -60,7 +60,8 @@ def validate(network, val, y, cached, weights, state, draws, seed):
     return torch.stack(scores)
 
 
-def train_one(work, arm, seed, parameter, train, y, val, yv, full, caches, weights, vweights):
+def train_one(work, arm, seed, parameter, train, y, val, yv, full, caches, weights, vweights,
+              *, start_last=None, start_best=None, epochs=80, patience=10, learning_rate=.001):
     device = require_ada()
     fold_inputs, val_inputs = caches
     folder = fit_path(work,arm,seed,parameter)
@@ -70,24 +71,39 @@ def train_one(work, arm, seed, parameter, train, y, val, yv, full, caches, weigh
     folder.mkdir(parents=True,exist_ok=True)
     torch.cuda.manual_seed(seed)
     network = model(arm,fold_inputs[0].shape[-1],32 if arm=="student" else parameter)
-    optimizer = torch.optim.AdamW(network.parameters(),lr=.001,weight_decay=.0001,fused=True)
+    optimizer = torch.optim.AdamW(network.parameters(),lr=learning_rate,weight_decay=.0001,fused=True)
     generator = generator_for("optimizer",seed)
     n, stale, first, best = len(y), 0, 0, math.inf
     resume = folder/"last.pt"
     history = []
     best_state = None
+    prior = None
+    if start_last is not None:
+        prior = tensor_load(start_last, device)
+        if prior["stale"] >= patience:
+            raise ValueError(f"Archived stale count is {prior['stale']}. Use a larger continuation patience.")
+        # A retry has the same absolute end epoch as the first invocation.
+        epochs += prior["epoch"] + 1
     if verified(resume):
-        prior = tensor_load(resume,device)
+        prior = tensor_load(resume, device)
+    if prior is not None:
         network.load_state_dict(prior["model"])
         optimizer.load_state_dict(prior["optimizer"])
         generator.set_state(prior["rng"].cpu())
         first, stale, best = prior["epoch"]+1,prior["stale"],prior["best"]
         best_state = prior["best_state"]
         history = prior["history"]
+        if "cuda_rng" in prior:
+            torch.cuda.set_rng_state(prior["cuda_rng"].cpu(), device)
+    elif start_best is not None:
+        initial = tensor_load(start_best, device)
+        network.load_state_dict(initial["model"])
+        best_state = initial["model"]
+        best = validate(network, val, yv, val_inputs, vweights, full, TUNING_DRAWS, 17).mean().item()
     steps = math.ceil(3*n/256)
     with measured(folder/"hardware-fit.json",arm+"-fit"):
-        for epoch in range(first,80):
-            if stale >= 10:
+        for epoch in range(first,epochs):
+            if stale >= patience:
                 break
             tick = time.monotonic()
             begin, end = torch.cuda.Event(enable_timing=True), torch.cuda.Event(enable_timing=True)
@@ -139,13 +155,23 @@ def train_one(work, arm, seed, parameter, train, y, val, yv, full, caches, weigh
                             "cuda_ms": begin.elapsed_time(end), "wis_by_budget": scores.tolist(),
                             "best_wis": best, "epochs_without_improvement": stale})
             tensor_save(resume,{"epoch":epoch,"best":best,"stale":stale,"best_state":best_state,"history":history,
-                                "model":network.state_dict(),"optimizer":optimizer.state_dict(),"rng":generator.get_state()})
+                                "model":network.state_dict(),"optimizer":optimizer.state_dict(),"rng":generator.get_state(),
+                                "cuda_rng":torch.cuda.get_rng_state(device)})
         save(folder/"epochs.json", history)
         network.load_state_dict(best_state)
         scores = validate(network,val,yv,val_inputs,vweights,full,4096,seed)
         tensor_save(complete,{"model":network.state_dict(),"validation":scores,
                               "inputs":fold_inputs[0].shape[-1],"parameter":parameter,"seed":seed})
     return scores
+
+
+def candidate_settings(arm):
+    if EXTRA_ARM and arm == EXTRA_ARM["name"]:
+        if "setting" in EXTRA_ARM:
+            return (EXTRA_ARM["setting"],)
+        if not EXTRA_ARM.get("module_sha256"):
+            arm = EXTRA_ARM["base"]
+    return (.001, .01) if arm == "student" else (32, 64)
 
 
 def run_fits():
@@ -160,21 +186,28 @@ def run_fits():
     scores, choices = {}, {}
     def cache(arm):
         return (precompute(training,arm,full,folds,fold_states),precompute(validation,arm,full))
+    def fit(arm, seed, setting, caches):
+        options = {}
+        if EXTRA_ARM and arm == EXTRA_ARM["name"]:
+            options = {k: EXTRA_ARM[k] for k in ("epochs", "patience", "learning_rate")}
+        return train_one(work, arm, seed, setting, training, y, validation, yv, full, caches,
+                         weights, val_weights, **options)
+
     for arm in ARMS[1:]:
         caches = cache(arm)
-        for setting in ((.001,.01) if arm=="student" else (32,64)):
-            scores[arm,setting] = train_one(work,arm,17,setting,training,y,validation,yv,full,caches,weights,val_weights)
+        for setting in candidate_settings(arm):
+            scores[arm,setting] = fit(arm, 17, setting, caches)
     shared = min((32,64),key=lambda w: (torch.stack([scores[a,w] for a in FLOW_ARMS]).mean().item(),w))
     selection = {}
     for arm in ARMS[1:]:
-        options = (.001,.01) if arm=="student" else (32,64)
+        options = candidate_settings(arm)
         chosen = shared if arm in FLOW_ARMS else min(options,key=lambda o:(scores[arm,o].mean().item(),o))
         choices[arm] = chosen
         caches = cache(arm)
         fitted = []
         # The Student-t optimizer is stochastic, so it is repeated at the same three seeds.
         for seed in SEEDS:
-            fitted.append(train_one(work,arm,seed,chosen,training,y,validation,yv,full,caches,weights,val_weights))
+            fitted.append(fit(arm, seed, chosen, caches))
         selection[arm] = torch.stack(fitted).mean(0)
     persist = {}
     with measured(work/"fits/persistence/hardware-fit.json", "persistence-fit"):
@@ -223,5 +256,7 @@ def run_fits():
             "state_sha256":{name:file_hash(work/name) for name in ("training-state.pt", "persistence.pt")},
             "fit_sha256":{f"{arm}-{s}":file_hash(fit_path(work,arm,s,choices[arm])/"fit.pt")
                             for arm in choices for s in SEEDS}}
+    if EXTRA_ARM:
+        lock["extension"] = {"arm": EXTRA_ARM, "feature_source": "wav"}
     save(work/"lock.json",lock)
     seal(work/"lock.json")

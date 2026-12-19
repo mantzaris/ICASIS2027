@@ -5,7 +5,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 from plan.audit_portia_blocks import CASE_STUDY_DATES, SECOND, MINUTE, PRIMARY, CLASSES, read_archives, recording_start
-from .storage import CANDIDATES, MASKS, RESULTS, RUN, DATA, candidates, source_hash, file_hash, key, load, save, seal, temporary_target, verified
+from .storage import CANDIDATES, EXPERIMENT, MASKS, RESULTS, RUN, DATA, candidates, source_hash, file_hash, key, load, save, seal, temporary_target, verified
 from .archive import LEDGER
 
 PARTITION = {day: part for part, dates in CASE_STUDY_DATES.items() for day in dates}
@@ -49,6 +49,10 @@ def cohort_files():
     path = RESULTS / "cohort/frozen.json"
     if not verified(path):
         raise ValueError("Run freeze after the complete waveform QC.")
+    if EXPERIMENT and EXPERIMENT["source"] == "release":
+        if file_hash(path) != EXPERIMENT["cohort_sha256"]:
+            raise ValueError("Frozen experiment cohort differs from the released cohort")
+        return load(path), RUN / "study" / EXPERIMENT["study"]
     qc = qc_dir() / "qc.json"
     payload = load(path)
     if not verified(qc) or file_hash(qc) != payload["qc_sha256"]:
@@ -57,7 +61,10 @@ def cohort_files():
         raise ValueError("Cohort rules changed. Repeat freeze before fitting.")
     fit_protocol = source_hash("fusion/models.py", "fusion/design.py", "fusion/measure.py", "fusion/train.py",
                                "fusion/sampling.py", "fusion/storage.py", "plan/fusion_kernels.py", "plan/on_ada.py")
-    return payload, RUN / "study" / key(file_hash(path), fit_protocol)[:20]
+    study_key = key(file_hash(path), fit_protocol)
+    if EXPERIMENT:
+        study_key = key(study_key, EXPERIMENT["study"])
+    return payload, RUN / "study" / study_key[:20]
 
 
 def freeze():

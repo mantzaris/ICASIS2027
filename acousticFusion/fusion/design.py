@@ -1,4 +1,6 @@
 """GPU training-only preprocessing and prediction-time source masking."""
+from .storage import source_arm
+
 import math
 import torch
 from plan.fusion_kernels import traffic_adjusted_anchor, require_ada
@@ -84,6 +86,7 @@ def prepare_states(data, labels):
 
 def design(data, ix, budget, mask_index, outage, arm, state, panel_index=None):
     device = require_ada()
+    arm = source_arm(arm)
     donor = ix if panel_index is None else panel_index
     times = data["times"][ix]
     age = (times[:, -1:] - times[:, :4]).float() / 1e9

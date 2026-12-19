@@ -9,7 +9,7 @@ from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from pathlib import Path
 
 from .http_ranges import RangeClient, UnsupportedRanges
-from .storage import DATA, RESULTS, RUN, digest, file_hash, load, save, save_bytes, selected_ids, seal, verified
+from .storage import DATA, OUTPUT, RESULTS, RUN, digest, file_hash, load, save, save_bytes, selected_ids, seal, verified
 
 BASE = "https://zenodo.org/records/21409381/files/"
 PART_MD5 = ("b03598764afd9268a65956e8e084e49e", "d9f271a438ea0d23520539c0d976e565",
@@ -17,7 +17,7 @@ PART_MD5 = ("b03598764afd9268a65956e8e084e49e", "d9f271a438ea0d23520539c0d976e56
             "3da34043e86f3107e6cf84d4a0f3483e", "9015f29322944473dd5f0eccb31b93b8",
             "49fc13d806f7cc97f82414474939a70e")
 PART_NAMES = tuple("PORTIA_audio.z%02d" % number for number in range(1, 7)) + ("PORTIA_audio.zip",)
-CACHE = DATA / "audio"
+CACHE = OUTPUT / "data/audio"
 LEDGER = RUN / "acquisition"
 
 

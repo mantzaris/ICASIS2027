@@ -10,7 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import torch
 from fusion.forecast import feed, get_network
 from fusion.sampling import predict_rows
-from fusion.storage import (ARMS, BUDGETS, MASKS, RESULTS, SEEDS, file_hash, load,
+from fusion.storage import (PUBLISHED_ARMS, BUDGETS, MASKS, OUTPUT, ROOT, SEEDS, file_hash, load,
                             temporary_target, tensor_load)
 from fusion.train import inputs
 from plan.fusion_kernels import require_ada
@@ -19,7 +19,7 @@ from plan.fusion_kernels import require_ada
 @torch.no_grad()
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--arm", choices=ARMS, default="audio_flow")
+    parser.add_argument("--arm", choices=PUBLISHED_ARMS, default="audio_flow")
     parser.add_argument("--seed", type=int, choices=SEEDS, default=17)
     parser.add_argument("--budget", type=int, choices=BUDGETS, default=1)
     parser.add_argument("--mask", type=int, choices=MASKS, default=17)
@@ -34,10 +34,14 @@ def main():
     torch.use_deterministic_algorithms(True)
     torch.backends.cuda.matmul.allow_tf32 = False
     torch.backends.cudnn.allow_tf32 = False
+    if OUTPUT != ROOT and not args.output.is_absolute():
+        args.output = OUTPUT / args.output
+    if any(args.output.resolve().is_relative_to(ROOT / name) for name in ("results", "manuscript")):
+        parser.error("Choose an output CSV outside the published manuscript and results directories")
     device = require_ada()
-    study = RESULTS / "studies/865a9d51bcc0a7ad0f33"
+    study = ROOT / "results/studies/865a9d51bcc0a7ad0f33"
     work = study / "pretrained"
-    cohort_path = RESULTS / "cohort/frozen.json"
+    cohort_path = ROOT / "results/cohort/frozen.json"
     lock_path = study / "validation-lock.json"
     provenance = load(study / "provenance.json")
     if file_hash(cohort_path) != provenance["cohort_sha256"] or file_hash(lock_path) != provenance["settings_sha256"]:

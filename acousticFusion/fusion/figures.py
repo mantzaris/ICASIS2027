@@ -7,7 +7,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 import matplotlib.dates as mdates
-from .storage import BUDGETS,RESULTS,ROOT,load,save,file_hash
+from .storage import BUDGETS,EXPERIMENT,EXTRA_ARM,OUTPUT,RESULTS,ROOT,load,save,file_hash
 from .metadata import write_rows
 from plan.audit_portia_blocks import PRIMARY,read_archives,recording_start
 from .storage import DATA
@@ -17,7 +17,7 @@ COLORS={"train":NAVY,"validation":TEAL,"test":RED,"outside":"#A9B0B5"}
 NAMES={"persistence":"Persistence","audio_flow":"Audio-only flow","ais_flow":"AIS-only flow",
        "direct":"Direct quantiles","student":"Student-t","fused_flow":"Fused flow",
        "unadjusted_flow":"Flow without adjustment","diffusion":"Diffusion"}
-FIG=ROOT/"manuscript/figures"
+FIG = OUTPUT/"figures" if EXPERIMENT else ROOT/"manuscript/figures"
 
 
 def records(path):
@@ -207,6 +207,17 @@ def render_results():
     write_rows(out/"example.csv",ex); example(ex,"example-after-qc")
     calibration_figure(records(out/"calibration.csv"), records(out/"reliability.csv"))
     table=records(out/"table.csv")
+    if EXPERIMENT:
+        if EXTRA_ARM:
+            by_arm = {row["arm"]: row for row in table}
+            fig, axis = plt.subplots(figsize=(5.4, 3.2), layout="constrained")
+            for arm in dict.fromkeys(("audio_flow", EXTRA_ARM["base"], EXTRA_ARM["name"])):
+                scores = [float(by_arm[arm][f"wis{k}"]) for k in BUDGETS]
+                axis.plot(BUDGETS, scores, marker="o", label=NAMES.get(arm, arm.replace("_", " ")))
+            axis.set(xlabel="Earlier recordings available", ylabel="Held-out WIS (dB)", xticks=BUDGETS)
+            axis.legend(frameon=False)
+            export(fig, "experiment-wis")
+        return
     from .paper_text import block_hashes, study_blocks, update_manuscript
     blocks = study_blocks(out, cohort, gains, load(out/"decision.json"), table, lock, validation_gain, NAMES)
     update_manuscript(ROOT/"manuscript/main.tex", blocks)
