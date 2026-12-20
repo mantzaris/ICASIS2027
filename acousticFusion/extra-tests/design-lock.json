@@ -1,0 +1,20 @@
+{
+  "base_commit": "b9b41e91db53c01e72831d0bfcf0f758f05dcb2d",
+  "environment": {
+    "numpy": "1.22.1",
+    "platform": "Linux-5.4.0-216-generic-x86_64-with-glibc2.29",
+    "python": "3.8.10",
+    "scipy": "1.7.3"
+  },
+  "independent_scenes": 640000,
+  "inputs_sha256": {
+    "analyse.py": "8f7c7fdc0563306d0d0964b0f53d5fcda385260f030f063fc4186a8b5934f0a9",
+    "pass-criteria.md": "099af63688981046f85db5f22519441b6633ad864751c6f7143a6a729093f46f",
+    "run.py": "e50c72ac6132cf54f1b16311ca4c7a30333c06dbf2097ba8c957cb5c15322388",
+    "simulate.py": "5c19308da4f69451a221c1a89c91227b0c8cb5a71e63c1ffa9dde7799f92f19b"
+  },
+  "locked_utc": "2026-12-19T19:58:20.542226+00:00",
+  "n_seeds": 64,
+  "root_seed": 20261219,
+  "scope": "Base commit identifies ICASIS2027 only. Extra simulation files are uncommitted."
+}

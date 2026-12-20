@@ -1,0 +1,11 @@
+# Keep local environments and generated study outputs out of Git.
+/.venv/
+/data/
+/results/
+/runs/
+*.csv
+*.pdf
+*.zip
+checks.json
+receipt.json
+start.json

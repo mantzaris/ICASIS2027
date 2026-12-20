@@ -1,0 +1,5 @@
+# Versions used on Linux with Python 3.8.10
+numpy==1.22.1
+scipy==1.7.3
+reportlab==3.5.34
+Pillow==9.4.0

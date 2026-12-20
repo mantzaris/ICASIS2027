@@ -1,0 +1,6 @@
+# The replay checks the SHA-256 of the original files, including line endings.
+analyse.py text eol=lf
+pass-criteria.md text eol=lf
+run.py text eol=lf
+simulate.py text eol=lf
+design-lock.json text eol=lf
